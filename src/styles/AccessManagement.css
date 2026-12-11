@@ -5,7 +5,9 @@
 .am-page-wrapper {
   padding: 24px 28px;
   color: #1e293b;
+  min-width: 92vw;
   max-width: 1360px;
+  min-height: 90vh;
   margin: 0 auto;
   font-family: var(--font2, 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif);
 }

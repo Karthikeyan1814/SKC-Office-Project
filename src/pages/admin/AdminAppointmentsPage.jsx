@@ -267,7 +267,7 @@ export default function AdminAppointmentsPage() {
           <h2 className="admin-appt-heading">
             <span className="title-icon-box">
               <HiOutlineCalendarDays size={22} />
-            </span>
+            </span >
             Consultation & Appointment Scheduling
           </h2>
           <p className="admin-appt-sub">

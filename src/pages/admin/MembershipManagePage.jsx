@@ -259,7 +259,7 @@ export default function MembershipManagePage() {
   return (
     <div className="mm-container">
       <style>{`
-        .mm-container { padding: 24px; font-family: 'Inter', sans-serif; }
+        .mm-container { padding: 28px; font-family: 'Inter', sans-serif;min-width:92vw;min-height:90vh }
         .mm-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; flex-wrap: wrap; gap: 12px; }
         .mm-title { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; color: #111827; }
         .mm-badge { background: #ef4444; color: #fff; border-radius: 100px; padding: 2px 9px; font-size: 12px; font-weight: 700; animation: pulse 2s infinite; }

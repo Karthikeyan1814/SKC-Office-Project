@@ -837,7 +837,7 @@ export default function FileManagementPage() {
             onClick={fetchFiles}
             disabled={loading}
             style={{
-              padding: "11px 18px",
+              padding: "10px 18px",
               background: "#fff",
               color: "#374151",
               border: "1px solid #d1d5db",
@@ -845,7 +845,7 @@ export default function FileManagementPage() {
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              fontSize: "14px",
+              fontSize: "12px",
               fontWeight: "600",
               cursor: loading ? "not-allowed" : "pointer",
               boxShadow: "0 2px 6px rgba(0,0,0,0.04)",
@@ -861,7 +861,7 @@ export default function FileManagementPage() {
           <button
             onClick={() => setShowDeleteRequestsModal(true)}
             style={{
-              padding: "11px 18px",
+              padding: "10px 18px",
               background: deleteRequests.length > 0 ? "#fef2f2" : "#fff",
               color: deleteRequests.length > 0 ? "#b91c1c" : "#374151",
               border: deleteRequests.length > 0 ? "1.5px solid #fca5a5" : "1px solid #d1d5db",
@@ -869,7 +869,7 @@ export default function FileManagementPage() {
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              fontSize: "14px",
+              fontSize: "12px",
               fontWeight: "600",
               cursor: "pointer",
               boxShadow: deleteRequests.length > 0 ? "0 2px 10px rgba(239,68,68,0.2)" : "0 2px 6px rgba(0,0,0,0.04)",
@@ -898,7 +898,7 @@ export default function FileManagementPage() {
             <button
               onClick={handleOpenCreateFolder}
               style={{
-                padding: "11px 18px",
+                padding: "10px 18px",
                 background: "#eff6ff",
                 color: "#1d4ed8",
                 border: "1.5px solid #bfdbfe",
@@ -906,7 +906,7 @@ export default function FileManagementPage() {
                 display: "flex",
                 alignItems: "center",
                 gap: "8px",
-                fontSize: "14px",
+                fontSize: "12px",
                 fontWeight: "600",
                 cursor: "pointer",
                 boxShadow: "0 2px 8px rgba(37,99,235,0.08)",
@@ -929,7 +929,7 @@ export default function FileManagementPage() {
               display: "flex",
               alignItems: "center",
               gap: "8px",
-              fontSize: "14px",
+              fontSize: "12px",
               fontWeight: "600",
               cursor: "pointer",
               boxShadow: "0 4px 15px rgba(217, 119, 6, 0.35)",
@@ -941,9 +941,10 @@ export default function FileManagementPage() {
             <HiOutlineArrowUpTray size={18} /> Upload New Document
           </button>
         </div>
+        
       </div>
 
-      {/* Universal Sticky Search Bar with Glow Effect */}
+           {/* Universal Sticky Search Bar with Glow Effect */}
       <div
         className={`sticky-search-wrapper ${isSearchFocused ? "is-focused" : ""} ${searchQuery ? "is-searching" : ""}`}
         style={{
@@ -997,12 +998,11 @@ export default function FileManagementPage() {
                 style={{
                   background: "#fff",
                   borderRadius: "14px",
-                  padding: "24px 20px",
+                  padding: "20px 50px",
                   display: "flex",
-                  flexDirection: "column",
                   alignItems: "center",
-                  justifyContent: "center",
-                  gap: "14px",
+                  justifyContent: "space-between",
+                  gap: "4px",
                   cursor: "pointer",
                   boxShadow: isActive
                     ? "0 10px 30px rgba(142, 45, 226, 0.2)"

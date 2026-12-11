@@ -157,12 +157,7 @@ export default function PortalTopBar({ onToggleSidebar }) {
       </div>
 
       <div className="topbar-right">
-        {/* Live System Indicator */}
-        <div className="topbar-status-chip">
-          <span className="status-dot-pulse" />
-          <span className="status-label">Portal Active</span>
-        </div>
-
+      
         {/* Notify Users - Admin Broadcast */}
         {role === "ADMIN" && (
           <button

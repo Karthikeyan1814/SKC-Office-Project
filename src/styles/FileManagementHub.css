@@ -21,7 +21,7 @@
   position: sticky;
   top: 74px;
   z-index: 40;
-  background: rgba(255, 255, 255, 0.95);
+ 
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
   border-radius: 14px;

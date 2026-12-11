@@ -161,7 +161,7 @@ export default function FileUploadProgress({
             </span>
           ) : isProcessing ? (
             <span style={{ display: "flex", alignItems: "center", gap: "4px" }}>
-              <HiOutlineShieldCheck size={15} color="#9333ea" /> AWS S3 Encrypted Storage
+              <HiOutlineShieldCheck size={15} color="#9333ea" />  Encrypted Storage
             </span>
           ) : isSuccess ? (
             <span>100% Uploaded & Encrypted</span>
@@ -174,7 +174,7 @@ export default function FileUploadProgress({
           {isUploading && <span>Uploading to server...</span>}
           {isProcessing && (
             <span className="fup-status-processing">
-              Securing in AWS S3 ({elapsedSeconds}s)... Please wait
+              Securing in Cloud ({elapsedSeconds}s)... Please wait
             </span>
           )}
           {isSuccess && <span className="fup-status-success">Ready in portal!</span>}

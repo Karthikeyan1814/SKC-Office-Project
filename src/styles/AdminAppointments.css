@@ -4,6 +4,8 @@
 
 .admin-appt-container {
   padding: 24px 28px;
+  min-width: 92vw;
+  min-height: 90vh;
   max-width: 1400px;
   margin: 0 auto;
   color: #0f172a;
@@ -27,13 +29,13 @@
 }
 
 .admin-appt-heading {
-  margin: 0;
-  font-size: 22px;
-  font-weight: 800;
-  color: #0f172a;
-  display: flex;
+    display: flex;
   align-items: center;
   gap: 10px;
+  font-size: 20px !important;
+  font-weight: 800 !important;
+  color: #000000;
+  margin: 0 0 4px 0;
   letter-spacing: -0.3px;
 }
 

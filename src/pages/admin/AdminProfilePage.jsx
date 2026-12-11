@@ -267,13 +267,6 @@ export default function AdminProfilePage() {
           Security & Password Change
         </button>
 
-        <button
-          className={`profile-tab-btn ${activeTab === "privileges" ? "active" : ""}`}
-          onClick={() => setActiveTab("privileges")}
-        >
-          <HiOutlineShieldCheck size={17} />
-          Administrative Privileges
-        </button>
       </div>
 
       {/* ── TAB 1: EDIT PROFILE DETAILS ──────────────────────── */}
@@ -519,72 +512,9 @@ export default function AdminProfilePage() {
         </div>
       )}
 
-      {/* ── TAB 3: PRIVILEGES & SCOPE ────────────────────────── */}
-      {activeTab === "privileges" && (
-        <div className="profile-card">
-          <div className="profile-card-header">
-            <h2 className="profile-card-title">
-              <HiOutlineShieldCheck size={20} color="#059669" />
-              Administrative Scope & System Privileges
-            </h2>
-            <p className="profile-card-desc">
-              Your account has full master administrator privileges across the entire enterprise portal.
-            </p>
-          </div>
+     
 
-          <div className="privilege-grid">
-            <div className="privilege-card">
-              <div className="privilege-icon purple">
-                <HiOutlineShieldCheck size={20} />
-              </div>
-              <div>
-                <h3 className="privilege-title">Access & Staff Security Authority</h3>
-                <p className="privilege-desc">
-                  Authorize, deactivate, or provision administrator and staff credentials with email 2FA verification.
-                </p>
-              </div>
-            </div>
-
-            <div className="privilege-card">
-              <div className="privilege-icon blue">
-                <HiOutlineCloudArrowUp size={20} />
-              </div>
-              <div>
-                <h3 className="privilege-title">AWS S3 Cloud Document Vault</h3>
-                <p className="privilege-desc">
-                  Direct management over Amazon S3 bucket (<code>karthikeyan-audit-dev</code>) with retention and expiry controls.
-                </p>
-              </div>
-            </div>
-
-            <div className="privilege-card">
-              <div className="privilege-icon emerald">
-                <HiOutlineBuildingOffice2 size={20} />
-              </div>
-              <div>
-                <h3 className="privilege-title">Appointment & Consultation Desk</h3>
-                <p className="privilege-desc">
-                  Review client consultation requests, assign video conference links (Google Meet / Zoom), and trigger automated pre-meeting reminders.
-                </p>
-              </div>
-            </div>
-
-            <div className="privilege-card">
-              <div className="privilege-icon amber">
-                <HiOutlineUserCircle size={20} />
-              </div>
-              <div>
-                <h3 className="privilege-title">Membership & Plan Lifecycle</h3>
-                <p className="privilege-desc">
-                  Grant, renew, or adjust Silver, Gold, and Platinum tier memberships with customized expiration periods.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── TAB 4: FIRM BANKING & REMITTANCE DETAILS ─────────── */}
+      {/* ── TAB 3: FIRM BANKING & REMITTANCE DETAILS ─────────── */}
       {activeTab === "bankAccount" && (
         <div className="profile-card">
           <div className="profile-card-header">
