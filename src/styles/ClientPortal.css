@@ -704,3 +704,51 @@
     font-size: 14px;
   }
 }
+
+/* Shared Responsive Membership & Profile Grids */
+.client-profile-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.client-membership-tabs {
+  display: flex;
+  border-bottom: 1px solid #e5e7eb;
+  background: #f9fafb;
+  padding: 6px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.client-membership-tabs > button {
+  flex: 1 1 170px;
+}
+
+@media screen and (max-width: 768px) {
+  .client-profile-metrics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .client-membership-hero {
+    padding: 20px 16px !important;
+  }
+
+  .client-membership-tab-body {
+    padding: 18px 14px !important;
+  }
+}
+
+@media screen and (max-width: 480px) {
+  .client-profile-metrics-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .client-membership-tabs > button {
+    flex: 1 1 100%;
+    padding: 11px 12px !important;
+  }
+}

@@ -233,7 +233,7 @@ export default function ClientOverview() {
               <HiOutlineLockClosed size={24} />
             </div>
 
-            <div style={{ flex: 1, minWidth: "260px" }}>
+            <div style={{ flex: 1, minWidth: "min(100%, 260px)" }}>
               <span
                 style={{
                   display: "inline-block",
@@ -734,7 +734,7 @@ export default function ClientOverview() {
             </Link>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "16px" }}>
             {/* Gold */}
             <div style={{ border: "2px solid #f59e0b", borderRadius: "14px", padding: "20px", background: "linear-gradient(135deg, #fffbeb 0%, #ffffff 100%)", boxShadow: "0 4px 14px rgba(245, 158, 11, 0.15)", position: "relative" }}>
               <span style={{ position: "absolute", top: "-10px", right: "14px", background: "#f59e0b", color: "#fff", fontSize: "10px", fontWeight: "800", padding: "2px 8px", borderRadius: "999px" }}>POPULAR</span>

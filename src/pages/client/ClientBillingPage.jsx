@@ -580,7 +580,7 @@ export default function ClientBillingPage() {
           </div>
 
           {/* Filter Tabs */}
-          <div style={{ display: "flex", gap: "6px" }}>
+          <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
             <button
               type="button"
               className={`billing-filter-tab ${filterType === "ALL" ? "active-tab" : ""}`}

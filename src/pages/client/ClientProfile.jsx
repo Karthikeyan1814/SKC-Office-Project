@@ -4,6 +4,7 @@ import { HiOutlineUserCircle, HiOutlineStar, HiOutlineSparkles, HiOutlineTrophy,
 import api from "../../api/axiosInstance";
 import { getAuthRole, getAuthUserId, getAuthUserName } from "../../utils/tokenHelper";
 import MembershipOpeningSoonModal from "../../components/MembershipOpeningSoonModal";
+import "../../styles/ClientPortal.css";
 
 const PLAN_CONFIG = {
   SILVER: {
@@ -253,12 +254,12 @@ export default function ClientProfile() {
                 <PlanIcon size={52} color={plan.color} style={{ opacity: 0.9 }} />
               </div>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px", marginBottom: "24px" }}>
-                <div>
+              <div className="client-profile-metrics-grid">
+                <div style={{ minWidth: 0 }}>
                   <p style={{ color: "#475569", fontSize: "11px", margin: "0 0 3px", fontWeight: 600 }}>MEMBER NAME</p>
-                  <p style={{ color: "#f1f5f9", fontSize: "14px", fontWeight: 700, margin: 0 }}>{name}</p>
+                  <p style={{ color: "#f1f5f9", fontSize: "14px", fontWeight: 700, margin: 0, wordBreak: "break-word" }}>{name}</p>
                 </div>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <p style={{ color: "#475569", fontSize: "11px", margin: "0 0 3px", fontWeight: 600 }}>VALID UNTIL</p>
                   <p style={{ color: "#f1f5f9", fontSize: "14px", fontWeight: 700, margin: 0 }}>
                     {membership.membershipExpiry

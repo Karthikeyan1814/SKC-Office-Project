@@ -461,7 +461,7 @@ export default function ClientMembershipRequest() {
                   borderRadius: "12px",
                   padding: "14px 18px",
                   textAlign: "right",
-                  minWidth: "170px",
+                  minWidth: "min(100%, 170px)",
                 }}
               >
                 <div style={{ fontSize: "11px", textTransform: "uppercase", opacity: 0.8, fontWeight: "700", letterSpacing: "0.5px" }}>
@@ -698,7 +698,7 @@ export default function ClientMembershipRequest() {
             </div>
 
             <form onSubmit={handleSubmit}>
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: "20px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "20px" }}>
                 <div className="form-group-lux">
                   <label className="form-label-lux">Full Name / Authorized Signatory *</label>
                   <input

@@ -163,6 +163,10 @@
   letter-spacing: -0.3px;
 }
 
+.fmh-header-title svg {
+  flex-shrink: 0;
+}
+
 .fmh-header-subtitle {
   margin: 0;
   color: #64748b;
@@ -583,6 +587,32 @@
   border-color: #cbd5e1;
 }
 
+.fmh-btn-warn {
+  background: #fef3c7;
+  color: #b45309;
+  border: 1px solid #fde68a;
+}
+
+.fmh-btn-warn:hover {
+  background: #d97706;
+  color: #ffffff;
+  border-color: #d97706;
+  box-shadow: 0 3px 10px rgba(217, 119, 6, 0.25);
+}
+
+.fmh-btn-delete {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.fmh-btn-delete:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+  box-shadow: 0 3px 10px rgba(220, 38, 38, 0.25);
+}
+
 @media (max-width: 1120px) and (min-width: 769px) {
   .fmh-files-table-head {
     display: none;
@@ -608,6 +638,14 @@
   max-height: 90vh;
   overflow-y: auto;
   box-sizing: border-box;
+  max-width: 100%;
+}
+
+.fmh-modal-card input,
+.fmh-modal-card select,
+.fmh-modal-card textarea {
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .fmh-upload-two-col {
@@ -625,6 +663,10 @@
 
 .fmh-upload-scope-grid.cols-2 {
   grid-template-columns: 1fr 1fr;
+}
+
+.fmh-upload-scope-grid.cols-3 {
+  grid-template-columns: 1fr 1fr 1fr;
 }
 
 .fmh-upload-scope-grid.cols-4 {
@@ -1005,6 +1047,7 @@
   }
 
   .fmh-upload-scope-grid.cols-4,
+  .fmh-upload-scope-grid.cols-3,
   .fmh-upload-scope-grid.cols-2 {
     grid-template-columns: 1fr;
   }

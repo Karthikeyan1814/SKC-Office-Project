@@ -1,8 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../api/axiosInstance";
 import toast from "react-hot-toast";
 import "../../styles/ClientPortal.css";
+import "../../styles/FileManagementHub.css";
 import FileUploadProgress from "../../components/FileUploadProgress";
 import MembershipOpeningSoonModal from "../../components/MembershipOpeningSoonModal";
 import { triggerBrowserDownload, extractFileNameFromHeaders } from "../../utils/fileDownloader";
@@ -23,7 +24,24 @@ import {
   HiOutlineCalendarDays,
   HiOutlineSparkles,
   HiOutlineLockClosed,
+  HiOutlineMagnifyingGlass,
+  HiOutlinePhoto,
+  HiOutlineTableCells,
+  HiOutlineCodeBracketSquare,
 } from "react-icons/hi2";
+
+const CATEGORIES = [
+  { key: "ALL", label: "All Documents", icon: "/all_files.svg" },
+  { key: "GST", label: "Gst Documents", icon: "/gst.svg" },
+  { key: "ROC", label: "Roc Documents", icon: "/roc.svg" },
+  { key: "TAX", label: "Tax Documents", icon: "/tax.svg" },
+  { key: "FINANCIAL", label: "Financial Statements", icon: "/finance.svg" },
+  { key: "PAYROLL", label: "Pay Rolls", icon: "/payroll.svg" },
+  { key: "CERTIFICATE", label: "Certificates", icon: "/certificate.svg" },
+  { key: "COMPLIANCE", label: "Compliance Notice", icon: "/complaint.svg" },
+  { key: "IMPORTANT", label: "Important File", icon: "/important.svg" },
+  { key: "OTHER", label: "Other Documents", icon: "/other.svg" },
+];
 
 export default function ClientFilesPage() {
   const navigate = useNavigate();
@@ -34,11 +52,21 @@ export default function ClientFilesPage() {
   const [membershipEnabled, setMembershipEnabled] = useState(false);
   const [showOpeningSoonModal, setShowOpeningSoonModal] = useState(false);
 
-  // Folders state
+  // Folders & Hub Filter state
   const [folders, setFolders] = useState([]);
   const [selectedFolderId, setSelectedFolderId] = useState("ALL");
+  const [activeCategory, setActiveCategory] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [showAllCategoriesMobile, setShowAllCategoriesMobile] = useState(false);
+  const [showAllFoldersMobile, setShowAllFoldersMobile] = useState(false);
   const [uploadFolderId, setUploadFolderId] = useState("");
   const [uploadFolderName, setUploadFolderName] = useState("");
+
+  const displayedFolders = useMemo(() => {
+    if (activeCategory === "ALL") return folders;
+    return folders.filter((f) => f.category && f.category.toUpperCase() === activeCategory.toUpperCase());
+  }, [folders, activeCategory]);
 
   // Upload modal state
   const [showUpload, setShowUpload] = useState(false);
@@ -377,30 +405,75 @@ export default function ClientFilesPage() {
     }
   };
 
+  const getFileVisualInfo = (fileName = "") => {
+    const ext = fileName.split(".").pop()?.toLowerCase() || "";
+    if (ext === "pdf") {
+      return { bg: "#fef2f2", color: "#dc2626", border: "#fecaca", icon: <HiOutlineDocumentText size={21} /> };
+    }
+    if (["jpg", "jpeg", "png", "gif", "webp", "svg"].includes(ext)) {
+      return { bg: "#eff6ff", color: "#2563eb", border: "#bfdbfe", icon: <HiOutlinePhoto size={21} /> };
+    }
+    if (["xls", "xlsx", "csv"].includes(ext)) {
+      return { bg: "#ecfdf5", color: "#059669", border: "#a7f3d0", icon: <HiOutlineTableCells size={21} /> };
+    }
+    if (["ipynb", "json", "py", "js", "ts", "html", "xml"].includes(ext)) {
+      return { bg: "#f5f3ff", color: "#7c3aed", border: "#ddd6fe", icon: <HiOutlineCodeBracketSquare size={21} /> };
+    }
+    return { bg: "#fffbeb", color: "#d97706", border: "#fde68a", icon: <HiOutlineDocumentText size={21} /> };
+  };
+
   const filteredFiles = files.filter((f) => {
-    if (selectedFolderId === "ALL") return true;
-    return String(f.folderId) === String(selectedFolderId) || f.folderName === selectedFolderId;
+    const matchesCategory =
+      activeCategory === "ALL" ||
+      (f.category && f.category.toUpperCase() === activeCategory.toUpperCase());
+
+    if (!matchesCategory) return false;
+
+    if (selectedFolderId !== "ALL") {
+      const targetFolder = folders.find((fld) => String(fld.id) === String(selectedFolderId));
+      const matchId = f.folderId && String(f.folderId) === String(selectedFolderId);
+      const matchName =
+        targetFolder &&
+        f.folderName &&
+        f.folderName.trim().toLowerCase() === (targetFolder.folderName || "").trim().toLowerCase();
+      if (!matchId && !matchName && f.folderName !== selectedFolderId) {
+        return false;
+      }
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      const hit =
+        (f.fileName || "").toLowerCase().includes(q) ||
+        (f.category || "").toLowerCase().includes(q) ||
+        (f.folderName || "").toLowerCase().includes(q) ||
+        (f.userName || "").toLowerCase().includes(q);
+      if (!hit) return false;
+    }
+
+    return true;
   });
 
   return (
-    <div style={{ padding: "24px", color: "#1f2937", fontFamily: "var(--font2, sans-serif)" }}>
+    <div className="fmh-page">
       {/* Header with Title and Actions */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "24px", flexWrap: "wrap", gap: "16px" }}>
-        <div>
-          <h2 style={{ display: "flex", alignItems: "center", gap: "10px", color: "#111827", margin: "0 0 6px 0", fontSize: "24px", fontWeight: "700" }}>
-            <HiOutlineFolderOpen size={30} color="#2563eb" /> My Documents &amp; Secure Repository
+      <div className="fmh-header">
+        <div className="fmh-header-title-wrap">
+          <h2 className="fmh-header-title">
+            <HiOutlineFolderOpen size={28} color="#2563eb" /> My Documents &amp; Vault
           </h2>
-          <p style={{ color: "#6b7280", fontSize: "14px", margin: 0 }}>
+          <p className="fmh-header-subtitle">
             Access, track, and download all audit and tax documents securely stored in AWS S3.
           </p>
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+        <div className="fmh-header-actions">
           <button
+            className="fmh-header-btn"
             onClick={fetchFiles}
             disabled={loading}
             style={{
-              padding: "10px 18px",
+              padding: "10px 16px",
               background: "#fff",
               color: "#374151",
               border: "1px solid #d1d5db",
@@ -410,20 +483,21 @@ export default function ClientFilesPage() {
               gap: "8px",
               cursor: loading ? "not-allowed" : "pointer",
               fontWeight: "600",
-              fontSize: "14px",
+              fontSize: "13.5px",
               boxShadow: "0 2px 6px rgba(0,0,0,0.04)",
               transition: "all 0.2s",
             }}
             title="Refresh documents list"
           >
-            <HiOutlineArrowPath size={18} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} />
+            <HiOutlineArrowPath size={17} style={{ animation: loading ? "spin 1s linear infinite" : "none" }} />
             {loading ? "Refreshing..." : "Refresh"}
           </button>
 
           <button
+            className="fmh-header-btn"
             onClick={() => setShowUpload(true)}
             style={{
-              padding: "10px 20px",
+              padding: "10px 18px",
               background: "linear-gradient(135deg, #2563eb, #1d4ed8)",
               color: "#fff",
               border: "none",
@@ -433,11 +507,11 @@ export default function ClientFilesPage() {
               gap: "8px",
               cursor: "pointer",
               fontWeight: "600",
-              fontSize: "14px",
+              fontSize: "13.5px",
               boxShadow: "0 4px 14px rgba(37,99,235,0.3)",
             }}
           >
-            <HiOutlineArrowUpTray size={18} /> Upload Document
+            <HiOutlineArrowUpTray size={17} /> Upload Document
           </button>
         </div>
       </div>
@@ -447,9 +521,9 @@ export default function ClientFilesPage() {
         <div style={{
           background: planType === "PLATINUM" ? "linear-gradient(135deg, #2e1065, #4c1d95)" : "linear-gradient(135deg, #451a03, #78350f)",
           borderRadius: "14px",
-          padding: "14px 20px",
+          padding: "13px 16px",
           color: "#ffffff",
-          marginBottom: "20px",
+          marginBottom: "18px",
           border: `1.5px solid ${planType === "PLATINUM" ? "#a855f7" : "#f59e0b"}`,
           display: "flex",
           justifyContent: "space-between",
@@ -457,15 +531,15 @@ export default function ClientFilesPage() {
           flexWrap: "wrap",
           gap: "10px"
         }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <span style={{ fontSize: "20px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0 }}>
+            <span style={{ fontSize: "20px", flexShrink: 0 }}>
               {planType === "PLATINUM" ? "💎" : "🌟"}
             </span>
-            <div>
-              <strong style={{ fontSize: "14px", display: "block" }}>
+            <div style={{ minWidth: 0 }}>
+              <strong style={{ fontSize: "13.5px", display: "block" }}>
                 {planType === "PLATINUM" ? "Platinum Elite Vault: Permanent Storage & VIP File Desk Active" : "Gold VIP Vault: Priority Review & Document Advisory Desk"}
               </strong>
-              <span style={{ fontSize: "12px", opacity: 0.85 }}>
+              <span style={{ fontSize: "12px", opacity: 0.85, display: "block" }}>
                 {planType === "PLATINUM" ? "Unlimited cloud retention, custom file tags, and high-speed multi-file download." : "Audit filings, GST records, and notice advisory documents reviewed with priority."}
               </span>
             </div>
@@ -475,9 +549,9 @@ export default function ClientFilesPage() {
         <div style={{
           background: "linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)",
           borderRadius: "14px",
-          padding: "12px 18px",
+          padding: "12px 16px",
           color: "#334155",
-          marginBottom: "20px",
+          marginBottom: "18px",
           border: "1px solid #e2e8f0",
           display: "flex",
           justifyContent: "space-between",
@@ -485,13 +559,13 @@ export default function ClientFilesPage() {
           flexWrap: "wrap",
           gap: "10px"
         }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-            <span style={{ fontSize: "18px" }}>📁</span>
-            <div>
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", minWidth: 0, flex: "1 1 240px" }}>
+            <span style={{ fontSize: "18px", flexShrink: 0 }}>📁</span>
+            <div style={{ minWidth: 0 }}>
               <strong style={{ fontSize: "13px", display: "block", color: "#0f172a" }}>
                 Document Vault (Free for All Clients)
               </strong>
-              <span style={{ fontSize: "12px", color: "#64748b" }}>
+              <span style={{ fontSize: "12px", color: "#64748b", display: "block" }}>
                 View, download, and transmit your accounting records, GST bills, and tax returns with zero charge.
               </span>
             </div>
@@ -500,7 +574,7 @@ export default function ClientFilesPage() {
             type="button"
             onClick={() => (membershipEnabled ? navigate("/Client/Membership") : setShowOpeningSoonModal(true))}
             style={{
-              padding: "6px 14px",
+              padding: "7px 14px",
               background: "#ffffff",
               border: "1px solid #cbd5e1",
               borderRadius: "8px",
@@ -510,7 +584,8 @@ export default function ClientFilesPage() {
               cursor: "pointer",
               display: "inline-flex",
               alignItems: "center",
-              gap: "6px"
+              gap: "6px",
+              whiteSpace: "nowrap"
             }}
           >
             <HiOutlineSparkles size={14} color="#d97706" /> View VIP Plans
@@ -518,83 +593,163 @@ export default function ClientFilesPage() {
         </div>
       )}
 
-      {/* ─── FOLDER-BASED STRUCTURE VIEW FOR CLIENT (Matching Admin Layout) ─── */}
-      <div style={{ marginBottom: "28px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px" }}>
-          <div>
-            <h3 style={{ margin: "0 0 4px 0", fontSize: "18px", fontWeight: "700", color: "#0f172a", display: "flex", alignItems: "center", gap: "8px" }}>
-              <HiOutlineFolderOpen size={24} color="#2563eb" />
-              Document Folders & Vaults
-              <span style={{ fontSize: "12px", background: "#eff6ff", color: "#1d4ed8", padding: "2px 8px", borderRadius: "999px", fontWeight: "700" }}>
-                {folders.length} {folders.length === 1 ? "Folder" : "Folders"}
-              </span>
-            </h3>
-            <p style={{ margin: 0, fontSize: "13px", color: "#64748b" }}>
-              Browse your organized documents by folder. Select a folder below to filter your files.
-            </p>
-          </div>
+      {/* Universal Sticky Search Bar with Glow Effect */}
+      <div
+        className={`sticky-search-wrapper ${isSearchFocused ? "is-focused" : ""} ${searchQuery ? "is-searching" : ""}`}
+      >
+        <HiOutlineMagnifyingGlass
+          size={20}
+          color={isSearchFocused ? "#2563eb" : (searchQuery ? "#3b82f6" : "#9ca3af")}
+          style={{ transition: "color 0.2s ease", flexShrink: 0 }}
+        />
+        <input
+          className="sticky-search-input"
+          type="text"
+          placeholder="Search by document name, category, or folder..."
+          value={searchQuery}
+          onFocus={() => setIsSearchFocused(true)}
+          onBlur={() => setIsSearchFocused(false)}
+          onChange={(e) => setSearchQuery(e.target.value)}
+        />
+        {searchQuery && (
+          <button
+            onClick={() => setSearchQuery("")}
+            style={{ background: "none", border: "none", cursor: "pointer", color: "#9ca3af", display: "flex", padding: "4px", flexShrink: 0 }}
+            title="Clear search query"
+          >
+            <HiOutlineXMark size={19} />
+          </button>
+        )}
+      </div>
+
+      {/* Categories Cards Section */}
+      <div className="fmh-section">
+        <div className="fmh-section-header">
+          <h3 style={{ margin: 0, fontSize: "16px", fontWeight: "700", color: "#1e293b", display: "flex", alignItems: "center", gap: "8px" }}>
+            Categories
+            <span style={{ fontSize: "12px", background: "#f1f5f9", color: "#64748b", padding: "2px 8px", borderRadius: "999px", fontWeight: "600" }}>
+              {CATEGORIES.length}
+            </span>
+          </h3>
+          <button
+            type="button"
+            className={`fmh-mobile-toggle-btn ${showAllCategoriesMobile ? "is-active" : ""}`}
+            onClick={() => setShowAllCategoriesMobile((prev) => !prev)}
+          >
+            {showAllCategoriesMobile ? "Compact Strip" : "View All"}
+          </button>
         </div>
 
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))",
-          gap: "16px",
-        }}>
+        <div className={`fmh-categories-grid ${showAllCategoriesMobile ? "is-expanded" : ""}`}>
+          {CATEGORIES.map((cat) => {
+            const isActive = activeCategory === cat.key;
+            return (
+              <div
+                key={cat.key}
+                className={`fmh-category-card ${isActive ? "is-active" : ""}`}
+                onClick={() => {
+                  setActiveCategory(cat.key);
+                  setSelectedFolderId("ALL");
+                  setShowAllCategoriesMobile(false);
+                }}
+                style={{
+                  boxShadow: isActive ? "0 6px 18px rgba(37, 99, 235, 0.16)" : undefined,
+                  border: isActive ? "1.5px solid #2563eb" : undefined,
+                  borderBottom: isActive ? "3px solid #2563eb" : undefined,
+                }}
+              >
+                <div className="fmh-category-icon-box" style={{ background: isActive ? "#eff6ff" : "#f8fafc" }}>
+                  <img
+                    className="fmh-category-icon"
+                    src={cat.icon}
+                    alt={cat.label}
+                    onError={(e) => { e.currentTarget.style.display = "none"; }}
+                  />
+                </div>
+                <h4 className="fmh-category-label" style={{ color: isActive ? "#1d4ed8" : "#374151" }}>
+                  {cat.label}
+                </h4>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ─── FOLDER-BASED STRUCTURE VIEW FOR CLIENT (Matching Admin Layout) ─── */}
+      <div className="fmh-section">
+        <div className="fmh-section-header">
+          <div>
+            <h3 style={{ margin: "0 0 3px 0", fontSize: "16px", fontWeight: "700", color: "#0f172a", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <HiOutlineFolderOpen size={20} color="#2563eb" />
+              Document Folders &amp; Vaults
+              <span style={{ fontSize: "12px", background: "#eff6ff", color: "#1d4ed8", padding: "2px 8px", borderRadius: "999px", fontWeight: "700" }}>
+                {displayedFolders.length} {displayedFolders.length === 1 ? "Folder" : "Folders"}
+              </span>
+            </h3>
+            <p className="fmh-folders-subtitle" style={{ margin: 0, fontSize: "12.5px", color: "#64748b" }}>
+              Browse your organized documents by folder under <strong>{CATEGORIES.find((c) => c.key === activeCategory)?.label || "Selected Category"}</strong>.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            className={`fmh-mobile-toggle-btn ${showAllFoldersMobile ? "is-active" : ""}`}
+            onClick={() => setShowAllFoldersMobile((prev) => !prev)}
+          >
+            {showAllFoldersMobile ? "Swipe Strip" : "Grid View"}
+          </button>
+        </div>
+
+        <div className={`fmh-folders-grid ${showAllFoldersMobile ? "is-expanded" : ""}`}>
           {/* All Files / All Folders Card */}
           {(() => {
             const isAllActive = selectedFolderId === "ALL";
             return (
               <div
-                onClick={() => setSelectedFolderId("ALL")}
+                className="fmh-folder-card"
+                onClick={() => {
+                  setSelectedFolderId("ALL");
+                  setShowAllFoldersMobile(false);
+                }}
                 style={{
-                  background: "#fff",
-                  borderRadius: "14px",
-                  padding: "22px 20px",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "10px",
-                  cursor: "pointer",
                   boxShadow: isAllActive
-                    ? "0 10px 30px rgba(37, 99, 235, 0.2)"
-                    : "0 4px 15px rgba(0,0,0,0.05)",
-                  border: isAllActive ? "2px solid #2563eb" : "1px solid #f1f5f9",
-                  borderBottom: isAllActive ? "4px solid #2563eb" : "1px solid #f1f5f9",
-                  transform: isAllActive ? "translateY(-3px)" : "none",
-                  transition: "all 0.25s ease",
+                    ? "0 6px 20px rgba(37, 99, 235, 0.16)"
+                    : undefined,
+                  border: isAllActive ? "1.5px solid #2563eb" : undefined,
+                  borderBottom: isAllActive ? "3px solid #2563eb" : undefined,
                 }}
               >
-                <div style={{
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "12px",
-                  background: isAllActive ? "linear-gradient(135deg, #dbeafe, #bfdbfe)" : "#f1f5f9",
-                  color: isAllActive ? "#1d4ed8" : "#475569",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}>
-                  <HiOutlineFolderOpen size={28} />
+                <div
+                  className="fmh-folder-icon-wrap"
+                  style={{
+                    background: isAllActive ? "linear-gradient(135deg, #dbeafe, #bfdbfe)" : "#f1f5f9",
+                    color: isAllActive ? "#1d4ed8" : "#475569",
+                  }}
+                >
+                  <HiOutlineFolderOpen size={22} />
                 </div>
-                <h4 style={{
-                  margin: 0,
-                  fontSize: "15px",
-                  fontWeight: isAllActive ? "700" : "600",
-                  color: isAllActive ? "#1d4ed8" : "#1e293b",
-                  textAlign: "center"
-                }}>
-                  All Vault Documents ({files.length})
-                </h4>
-                <p style={{ margin: "2px 0 0", fontSize: "12px", color: "#64748b", textAlign: "center" }}>
-                  All office and filing records
-                </p>
+                <div className="fmh-folder-info">
+                  <h4
+                    className="fmh-folder-name"
+                    style={{
+                      fontWeight: isAllActive ? "700" : "600",
+                      color: isAllActive ? "#1d4ed8" : "#1e293b",
+                    }}
+                  >
+                    All Vault Files ({files.length})
+                  </h4>
+                  <div className="fmh-folder-badges">
+                    <span style={{ fontSize: "10.5px", color: isAllActive ? "#1e40af" : "#64748b", background: isAllActive ? "#eff6ff" : "#f1f5f9", padding: "2px 8px", borderRadius: "999px", fontWeight: "600" }}>
+                      All Folders
+                    </span>
+                  </div>
+                </div>
               </div>
             );
           })()}
 
           {/* Individual Folder Cards with Description Below Folder Name */}
-          {folders.map((folder) => {
+          {displayedFolders.map((folder) => {
             const isSelected = String(selectedFolderId) === String(folder.id);
             const folderColor = folder.folderColor || "#2563eb";
             const folderFileCount = files.filter(
@@ -606,84 +761,78 @@ export default function ClientFilesPage() {
             return (
               <div
                 key={folder.id}
-                onClick={() => setSelectedFolderId(folder.id)}
+                className="fmh-folder-card"
+                onClick={() => {
+                  setSelectedFolderId(folder.id);
+                  setShowAllFoldersMobile(false);
+                }}
                 style={{
-                  background: "#fff",
-                  borderRadius: "14px",
-                  padding: "22px 20px",
-                  display: "flex",
-                  flexDirection: "column",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "10px",
-                  cursor: "pointer",
                   boxShadow: isSelected
-                    ? `0 10px 30px rgba(37, 99, 235, 0.2)`
-                    : "0 4px 15px rgba(0,0,0,0.05)",
-                  border: isSelected ? `2px solid ${folderColor}` : "1px solid #f1f5f9",
-                  borderBottom: isSelected ? `4px solid ${folderColor}` : "1px solid #f1f5f9",
-                  transform: isSelected ? "translateY(-3px)" : "none",
-                  transition: "all 0.25s ease",
-                  position: "relative",
+                    ? "0 6px 20px rgba(37, 99, 235, 0.16)"
+                    : undefined,
+                  border: isSelected ? `1.5px solid ${folderColor}` : undefined,
+                  borderBottom: isSelected ? `3px solid ${folderColor}` : undefined,
                 }}
               >
-                <div style={{
-                  width: "48px",
-                  height: "48px",
-                  borderRadius: "12px",
-                  background: isSelected ? "#eff6ff" : "#f8fafc",
-                  color: folderColor,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  border: `1.5px solid ${folderColor}33`
-                }}>
-                  <HiOutlineFolderOpen size={28} />
+                <div
+                  className="fmh-folder-icon-wrap"
+                  style={{
+                    background: isSelected ? "#eff6ff" : "#f8fafc",
+                    color: folderColor,
+                    border: `1.5px solid ${folderColor}33`
+                  }}
+                >
+                  <HiOutlineFolderOpen size={22} />
                 </div>
 
-                <h4 style={{
-                  margin: 0,
-                  fontSize: "15px",
-                  fontWeight: isSelected ? "700" : "600",
-                  color: isSelected ? folderColor : "#1e293b",
-                  textAlign: "center",
-                  wordBreak: "break-word"
-                }}>
-                  {folder.folderName}
-                </h4>
+                <div className="fmh-folder-info">
+                  <h4
+                    className="fmh-folder-name"
+                    style={{
+                      fontWeight: isSelected ? "700" : "600",
+                      color: isSelected ? folderColor : "#1e293b",
+                    }}
+                  >
+                    {folder.folderName}
+                  </h4>
 
-                {/* Prominently Show Description Under Folder Name */}
-                <p style={{
-                  margin: "2px 0 0",
-                  fontSize: "12px",
-                  color: "#64748b",
-                  lineHeight: "1.35",
-                  textAlign: "center",
-                  maxWidth: "95%",
-                  display: "-webkit-box",
-                  WebkitLineClamp: 2,
-                  WebkitBoxOrient: "vertical",
-                  overflow: "hidden",
-                }} title={folder.description || "No description provided"}>
-                  {folder.description ? folder.description : <span style={{ fontStyle: "italic", opacity: 0.7 }}>No description</span>}
-                </p>
-
-                <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "2px" }}>
-                  <span style={{
-                    fontSize: "11px",
-                    background: "#f1f5f9",
-                    color: "#475569",
-                    padding: "2px 8px",
-                    borderRadius: "999px",
-                    fontWeight: "700"
-                  }}>
-                    {folderFileCount} {folderFileCount === 1 ? "file" : "files"}
-                  </span>
-                  {folder.isCommon && (
-                    <span style={{ fontSize: "10px", background: "#eef2ff", color: "#4f46e5", padding: "2px 6px", borderRadius: "4px", fontWeight: "600" }}>
-                      Office Common
-                    </span>
+                  {folder.description && (
+                    <p
+                      style={{
+                        margin: "1px 0 4px",
+                        fontSize: "11px",
+                        color: "#64748b",
+                        lineHeight: "1.3",
+                        textAlign: "center",
+                        maxWidth: "100%",
+                        display: "-webkit-box",
+                        WebkitLineClamp: 1,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                      title={folder.description}
+                    >
+                      {folder.description}
+                    </p>
                   )}
+
+                  <div className="fmh-folder-badges">
+                    <span style={{
+                      fontSize: "10.5px",
+                      background: isSelected ? `${folderColor}18` : "#f1f5f9",
+                      color: isSelected ? folderColor : "#475569",
+                      padding: "2px 7px",
+                      borderRadius: "999px",
+                      fontWeight: "700"
+                    }}>
+                      {folderFileCount} {folderFileCount === 1 ? "file" : "files"}
+                    </span>
+                    {folder.isCommon && (
+                      <span style={{ fontSize: "10px", background: "#eef2ff", color: "#4f46e5", padding: "2px 6px", borderRadius: "999px", fontWeight: "600" }}>
+                        Common
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
             );
@@ -691,248 +840,200 @@ export default function ClientFilesPage() {
         </div>
       </div>
 
-      <div style={{ background: "#fff", borderRadius: "14px", padding: "20px", boxShadow: "0 4px 20px rgba(0,0,0,0.05)", border: "1px solid #e5e7eb" }}>
+      {/* ─── FILES LIST PANEL (ADMIN-STYLE RESPONSIVE CARDS) ─── */}
+      <div className="fmh-files-panel">
+        <div className="fmh-files-header">
+          <div>
+            <h3 style={{ margin: "0 0 3px 0", fontSize: "17px", fontWeight: "700", color: "#111827", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <span>{CATEGORIES.find((c) => c.key === activeCategory)?.label || "Documents"}</span>
+              <span style={{ color: "#9ca3af", fontWeight: "400" }}>/</span>
+              <span style={{ color: "#2563eb" }}>
+                {selectedFolderId === "ALL" ? "All Folders" : (folders.find((f) => String(f.id) === String(selectedFolderId))?.folderName || "Folder Files")}
+              </span>
+            </h3>
+            <span style={{ fontSize: "12.5px", color: "#6b7280" }}>
+              Showing {filteredFiles.length} {filteredFiles.length === 1 ? "document" : "documents"}
+              {searchQuery ? ` matching "${searchQuery}"` : ""}
+            </span>
+          </div>
+        </div>
 
         {loading ? (
           <div style={{ padding: "40px", textAlign: "center", color: "#9ca3af" }}>Loading files...</div>
         ) : filteredFiles.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "60px 20px", color: "#9ca3af" }}>
-            <HiOutlineDocumentText size={48} color="#d1d5db" style={{ marginBottom: "12px" }} />
-            <h4 style={{ margin: "0 0 6px", color: "#374151", fontSize: "16px" }}>No documents found</h4>
-            <p style={{ margin: 0, fontSize: "14px" }}>
-              {selectedFolderId !== "ALL" ? "No documents uploaded in this folder yet." : "Click 'Upload Document' above to submit files for CA verification."}
+          <div style={{ textAlign: "center", padding: "48px 16px", color: "#9ca3af" }}>
+            <HiOutlineDocumentText size={44} color="#d1d5db" style={{ marginBottom: "10px" }} />
+            <h4 style={{ margin: "0 0 6px", color: "#374151", fontSize: "15.5px" }}>No documents found</h4>
+            <p style={{ margin: 0, fontSize: "13px" }}>
+              {selectedFolderId !== "ALL" || activeCategory !== "ALL" || searchQuery
+                ? "Try clearing filters or selecting another category/folder."
+                : "Click 'Upload Document' above to submit files for CA verification."}
             </p>
           </div>
         ) : (
-          <div style={{ overflowX: "auto", WebkitOverflowScrolling: "touch", width: "100%" }}>
-            <table style={{ width: "100%", minWidth: "750px", borderCollapse: "collapse", fontSize: "14px" }}>
-              <thead>
-                <tr style={{ borderBottom: "2px solid #e5e7eb", textAlign: "left", color: "#4b5563", background: "#f9fafb" }}>
-                  <th style={{ padding: "12px 14px", fontWeight: "700" }}>Document Name</th>
-                  <th style={{ padding: "12px 14px", fontWeight: "700" }}>Category</th>
-                  <th style={{ padding: "12px 14px", fontWeight: "700" }}>Uploaded By</th>
-                  <th style={{ padding: "12px 14px", fontWeight: "700" }}>Created On</th>
-                  <th style={{ padding: "12px 14px", fontWeight: "700" }}>Expiry Status</th>
-                  <th style={{ padding: "12px 14px", fontWeight: "700", textAlign: "right" }}>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filteredFiles.map((f) => {
-                  const todayStr = new Date().toLocaleDateString("en-CA");
-                  const hasPassedDate = typeof f.expired === "boolean" ? f.expired : Boolean(f.expirationDate && f.expirationDate < todayStr);
-                  const isBlockedExpired = hasPassedDate && !isMember;
-                  const uploaderName = f.userName || (f.direction === "UPLOADED_BY_CLIENT" ? "You (Client)" : "SKC Office");
-                  const isSelf = f.direction === "UPLOADED_BY_CLIENT" || (f.uploadedByRole === "CLIENT");
+          <div className="fmh-files-list">
+            <div className="fmh-files-table-head">
+              <span>Document</span>
+              <span>Uploaded By</span>
+              <span>Folder &amp; Details</span>
+              <span style={{ textAlign: "right" }}>Actions</span>
+            </div>
 
-                  return (
-                    <tr key={f.id} style={{ borderBottom: "1px solid #f3f4f6" }}>
-                      <td style={{ padding: "14px 12px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-                          <div style={{ width: "36px", height: "36px", borderRadius: "8px", background: "#e0e7ff", color: "#4338ca", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                            <HiOutlineDocumentText size={20} />
-                          </div>
-                          <div>
-                            <strong style={{ color: "#111827", display: "block", fontSize: "14px" }}>{f.fileName}</strong>
-                            <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "3px" }}>
-                              <span style={{ fontSize: "12px", color: "#9ca3af" }}>ID: #{f.id}</span>
-                              {f.folderName && (
-                                <span style={{
-                                  padding: "2px 8px",
-                                  background: "#fef3c7",
-                                  color: "#92400e",
-                                  borderRadius: "6px",
-                                  fontSize: "11px",
-                                  fontWeight: "600",
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                  gap: "3px",
-                                  border: "1px solid #fde68a"
-                                }}>
-                                  📁 {f.folderName}
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-                      </td>
+            {filteredFiles.map((f) => {
+              const todayStr = new Date().toLocaleDateString("en-CA");
+              const hasPassedDate = typeof f.expired === "boolean" ? f.expired : Boolean(f.expirationDate && f.expirationDate < todayStr);
+              const isBlockedExpired = hasPassedDate && !isMember;
+              const uploaderName = f.userName || (f.direction === "UPLOADED_BY_CLIENT" ? "You (Client)" : "SKC Office");
+              const isSelf = f.direction === "UPLOADED_BY_CLIENT" || (f.uploadedByRole === "CLIENT");
+              const fileVisual = getFileVisualInfo(f.fileName);
 
-                      <td style={{ padding: "12px 14px" }}>
-                        <span style={{ padding: "4px 10px", background: "#f3f4f6", color: "#374151", borderRadius: "6px", fontSize: "12px", fontWeight: "600" }}>
-                          {f.category}
-                        </span>
-                      </td>
+              return (
+                <div key={f.id} className="fmh-file-card">
+                  {/* Column 1: Icon + Document Name + ID */}
+                  <div className="fmh-file-main">
+                    <div
+                      className="fmh-file-icon-box"
+                      style={{
+                        background: fileVisual.bg,
+                        color: fileVisual.color,
+                        borderColor: fileVisual.border,
+                      }}
+                    >
+                      {fileVisual.icon}
+                    </div>
+                    <div className="fmh-file-title-wrap">
+                      <h4 className="fmh-file-name" title={f.fileName}>{f.fileName}</h4>
+                      <div className="fmh-file-client-row">
+                        <span style={{ color: "#64748b" }}>ID: #{f.id}</span>
+                      </div>
+                    </div>
+                  </div>
 
-                      <td style={{ padding: "12px 14px" }}>
-                        <span style={{
+                  {/* Column 2: Uploaded By & Created On */}
+                  <div className="fmh-file-uploader">
+                    <div className="fmh-file-uploader-row">
+                      <span className="fmh-file-uploader-label">By:</span>
+                      <span
+                        style={{
                           display: "inline-flex",
                           alignItems: "center",
-                          gap: "5px",
-                          padding: "3px 9px",
+                          gap: "4px",
+                          padding: "2px 8px",
                           borderRadius: "6px",
-                          fontSize: "12px",
+                          fontSize: "11.5px",
                           fontWeight: "600",
                           background: isSelf ? "#e0f2fe" : "#fef3c7",
                           color: isSelf ? "#0369a1" : "#b45309",
-                        }}>
-                          {isSelf ? "👤" : "🏛️"} {uploaderName}
-                        </span>
-                      </td>
+                        }}
+                      >
+                        {isSelf ? "👤" : "🏛️"} {uploaderName}
+                      </span>
+                    </div>
+                    <div className="fmh-file-date-row">
+                      <HiOutlineCalendarDays size={13} color="#9ca3af" style={{ flexShrink: 0 }} />
+                      <span><strong style={{ color: "#334155", fontWeight: "600" }}>{formatDateTime(f.createdAt)}</strong></span>
+                    </div>
+                  </div>
 
-                      <td style={{ padding: "12px 14px", color: "#4b5563", fontSize: "13px" }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "5px" }}>
-                          <HiOutlineCalendarDays size={15} color="#9ca3af" />
-                          <span>{formatDateTime(f.createdAt)}</span>
-                        </div>
-                      </td>
+                  {/* Column 3: Folder + Category + Expiry */}
+                  <div className="fmh-file-badges">
+                    <span style={{
+                      padding: "4px 9px",
+                      background: f.folderName ? "#fef3c7" : "#f1f5f9",
+                      color: f.folderName ? "#92400e" : "#475569",
+                      borderRadius: "6px",
+                      fontSize: "11.5px",
+                      fontWeight: "700",
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "4px",
+                      border: f.folderName ? "1px solid #fde68a" : "1px solid #e2e8f0"
+                    }}>
+                      <HiOutlineFolderOpen size={13} color={f.folderName ? "#d97706" : "#64748b"} />
+                      {f.folderName || "General"}
+                    </span>
+                    <span style={{ padding: "4px 8px", background: "#e0e7ff", color: "#3730a3", borderRadius: "6px", fontSize: "11px", fontWeight: "700", letterSpacing: "0.2px" }}>
+                      {f.category}
+                    </span>
 
-                      <td style={{ padding: "12px 14px" }}>
-                        {isMember && hasPassedDate ? (
-                          <span style={{ padding: "4px 10px", background: "#fef3c7", color: "#92400e", borderRadius: "6px", fontSize: "12px", fontWeight: "700" }}>
-                            🌟 Expiration-Free (VIP)
-                          </span>
-                        ) : isBlockedExpired ? (
-                          <span style={{ padding: "4px 10px", background: "#fee2e2", color: "#991b1b", borderRadius: "6px", fontSize: "12px", fontWeight: "600" }}>
-                            Expired ({f.expirationDate})
-                          </span>
-                        ) : (
-                          <span style={{ color: "#6b7280", fontSize: "13px", display: "flex", alignItems: "center", gap: "4px" }}>
-                            <HiOutlineClock size={15} />
-                            {f.expirationDate ? `Until ${f.expirationDate}` : "No expiry"}
-                          </span>
-                        )}
-                      </td>
+                    {isMember && hasPassedDate ? (
+                      <span style={{ padding: "4px 8px", background: "#fef3c7", color: "#92400e", borderRadius: "6px", fontSize: "11px", fontWeight: "700" }}>
+                        🌟 VIP No Expiry
+                      </span>
+                    ) : isBlockedExpired ? (
+                      <span style={{ padding: "4px 8px", background: "#fee2e2", color: "#991b1b", borderRadius: "6px", fontSize: "11px", fontWeight: "600" }}>
+                        Expired ({f.expirationDate})
+                      </span>
+                    ) : (
+                      <span style={{ color: "#64748b", fontSize: "11.5px", display: "inline-flex", alignItems: "center", gap: "3px" }}>
+                        <HiOutlineClock size={13} />
+                        {f.expirationDate ? `Until ${f.expirationDate}` : "No expiry"}
+                      </span>
+                    )}
+                  </div>
 
-                      <td style={{ padding: "12px 14px", textAlign: "right" }}>
-                        <div style={{ display: "inline-flex", alignItems: "center", gap: "8px", justifyContent: "flex-end" }}>
-                          {/* View Button (In-browser preview popup) */}
-                          <button
-                            onClick={() => handleClientViewFile(f)}
-                            title="View Document Preview"
-                            style={{
-                              padding: "7px 12px",
-                              background: "#059669",
-                              color: "#fff",
-                              border: "none",
-                              borderRadius: "8px",
-                              cursor: "pointer",
-                              fontWeight: "600",
-                              fontSize: "12px",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "5px",
-                              boxShadow: "0 2px 6px rgba(5,150,105,0.2)",
-                            }}
-                          >
-                            <HiOutlineEye size={15} /> View
-                          </button>
+                  {/* Column 4: Actions */}
+                  <div className="fmh-file-actions">
+                    <button
+                      type="button"
+                      className="fmh-action-btn fmh-btn-view"
+                      onClick={() => handleClientViewFile(f)}
+                      title="View Document Preview"
+                    >
+                      <HiOutlineEye size={14} /> View
+                    </button>
 
-                          {/* Share Button (WhatsApp & Gmail/Personal Email) */}
-                          <button
-                            onClick={() => openShareModal(f)}
-                            title="Share via WhatsApp or Email"
-                            style={{
-                              padding: "7px 12px",
-                              background: "#7c3aed",
-                              color: "#fff",
-                              border: "none",
-                              borderRadius: "8px",
-                              cursor: "pointer",
-                              fontWeight: "600",
-                              fontSize: "12px",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "5px",
-                              boxShadow: "0 2px 6px rgba(124,58,237,0.2)",
-                            }}
-                          >
-                            <FaShareAlt size={13} /> Share
-                          </button>
+                    <button
+                      type="button"
+                      className="fmh-action-btn fmh-btn-share"
+                      onClick={() => openShareModal(f)}
+                      title="Share via WhatsApp or Email"
+                    >
+                      <FaShareAlt size={12} /> Share
+                    </button>
 
-                          {isBlockedExpired ? (
-                            <button
-                              onClick={() => handleRequestExtension(f.id)}
-                              disabled={f.extensionRequested}
-                              style={{
-                                padding: "7px 14px",
-                                background: f.extensionRequested ? "#e5e7eb" : "#f59e0b",
-                                color: f.extensionRequested ? "#9ca3af" : "#fff",
-                                border: "none",
-                                borderRadius: "8px",
-                                cursor: f.extensionRequested ? "default" : "pointer",
-                                fontSize: "12px",
-                                fontWeight: "600",
-                              }}
-                            >
-                              {f.extensionRequested ? "Extension Pending" : "Request Extension"}
-                            </button>
-                          ) : (
-                            <button
-                              onClick={() => handleDownload(f.id, f.fileName)}
-                              style={{
-                                padding: "7px 14px",
-                                background: isMember ? "linear-gradient(135deg, var(--primary, #4f46e5), var(--primary-hover, #7c3aed))" : "var(--primary, #2563eb)",
-                                color: "#fff",
-                                border: "none",
-                                borderRadius: "8px",
-                                cursor: "pointer",
-                                fontWeight: "600",
-                                fontSize: "13px",
-                                display: "inline-flex",
-                                alignItems: "center",
-                                gap: "6px",
-                                boxShadow: "0 2px 6px rgba(37,99,235,0.25)",
-                              }}
-                            >
-                              <HiOutlineArrowDownTray size={15} /> Download
-                            </button>
-                          )}
+                    {isBlockedExpired ? (
+                      <button
+                        type="button"
+                        className="fmh-action-btn fmh-btn-warn"
+                        onClick={() => handleRequestExtension(f.id)}
+                        disabled={f.extensionRequested}
+                        style={{ opacity: f.extensionRequested ? 0.65 : 1, cursor: f.extensionRequested ? "default" : "pointer" }}
+                      >
+                        <HiOutlineClock size={14} />
+                        {f.extensionRequested ? "Pending" : "Extend"}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        className="fmh-action-btn fmh-btn-download"
+                        onClick={() => handleDownload(f.id, f.fileName)}
+                      >
+                        <HiOutlineArrowDownTray size={14} /> Download
+                      </button>
+                    )}
 
-                          <button
-                            onClick={() => openRenameModal(f)}
-                            title="Rename File"
-                            style={{
-                              padding: "7px 10px",
-                              background: "#f1f5f9",
-                              color: "#334155",
-                              border: "1px solid #cbd5e1",
-                              borderRadius: "8px",
-                              cursor: "pointer",
-                              fontSize: "12px",
-                              fontWeight: "600",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "4px",
-                            }}
-                          >
-                            <HiOutlinePencilSquare size={14} color="#475569" /> Rename
-                          </button>
+                    <button
+                      type="button"
+                      className="fmh-action-btn fmh-btn-rename"
+                      onClick={() => openRenameModal(f)}
+                      title="Rename File"
+                    >
+                      <HiOutlinePencilSquare size={14} /> Rename
+                    </button>
 
-                          <button
-                            onClick={() => handleDelete(f.id)}
-                            title="Delete File"
-                            style={{
-                              padding: "7px 10px",
-                              background: "#fee2e2",
-                              color: "#b91c1c",
-                              border: "none",
-                              borderRadius: "8px",
-                              cursor: "pointer",
-                              fontSize: "12px",
-                              fontWeight: "600",
-                              display: "inline-flex",
-                              alignItems: "center",
-                              gap: "4px",
-                            }}
-                          >
-                            <HiOutlineTrash size={14} /> Delete
-                          </button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+                    <button
+                      type="button"
+                      className="fmh-action-btn fmh-btn-delete"
+                      onClick={() => handleDelete(f.id)}
+                      title="Delete File"
+                    >
+                      <HiOutlineTrash size={14} /> Delete
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
@@ -940,7 +1041,7 @@ export default function ClientFilesPage() {
 
       {/* Upload Modal */}
       {showUpload && (
-        <div style={{
+        <div className="fmh-modal-overlay" style={{
           position: "fixed",
           inset: 0,
           background: "rgba(0, 0, 0, 0.78)",
@@ -949,14 +1050,12 @@ export default function ClientFilesPage() {
           alignItems: "center",
           justifyContent: "center",
           zIndex: 100,
-          padding: "16px",
         }}>
-          <div style={{
+          <div className="fmh-modal-card" style={{
             background: "#090d16",
             border: "1px solid rgba(255, 255, 255, 0.12)",
             borderRadius: "18px",
-            padding: "26px",
-            width: "90%",
+            width: "100%",
             maxWidth: "460px",
             boxShadow: "0 25px 60px rgba(0, 0, 0, 0.8)",
             color: "#ffffff",
@@ -1139,7 +1238,7 @@ export default function ClientFilesPage() {
                 theme="dark"
               />
 
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "14px" }}>
+              <div className="fmh-modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "10px", marginTop: "14px" }}>
                 <button
                   type="button"
                   disabled={uploading}
@@ -1197,7 +1296,7 @@ export default function ClientFilesPage() {
 
       {/* Rename Document Modal */}
       {renamingFile && (
-        <div style={{
+        <div className="fmh-modal-overlay" style={{
           position: "fixed",
           inset: 0,
           background: "rgba(0, 0, 0, 0.78)",
@@ -1206,15 +1305,13 @@ export default function ClientFilesPage() {
           alignItems: "center",
           justifyContent: "center",
           zIndex: 1000,
-          padding: "20px",
         }}>
-          <div style={{
+          <div className="fmh-modal-card" style={{
             background: "#090d16",
             border: "1px solid rgba(255, 255, 255, 0.12)",
             borderRadius: "18px",
             width: "100%",
             maxWidth: "460px",
-            padding: "28px",
             boxShadow: "0 25px 60px rgba(0, 0, 0, 0.8)",
             color: "#ffffff",
           }}>
@@ -1267,7 +1364,7 @@ export default function ClientFilesPage() {
                 />
               </div>
 
-              <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+              <div className="fmh-modal-footer" style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
                 <button
                   type="button"
                   onClick={() => setRenamingFile(null)}
@@ -1307,7 +1404,7 @@ export default function ClientFilesPage() {
       )}
       {/* ─── CLIENT INLINE DOCUMENT VIEWER POPUP MODAL ─── */}
       {viewingFile && (
-        <div style={{
+        <div className="fmh-modal-overlay" style={{
           position: "fixed",
           inset: 0,
           background: "rgba(15, 23, 42, 0.75)",
@@ -1316,9 +1413,8 @@ export default function ClientFilesPage() {
           alignItems: "center",
           justifyContent: "center",
           zIndex: 1200,
-          padding: "20px",
         }}>
-          <div style={{
+          <div className="fmh-viewer-card" style={{
             background: "#fff",
             borderRadius: "18px",
             maxWidth: "900px",
@@ -1389,7 +1485,7 @@ export default function ClientFilesPage() {
 
       {/* ─── CLIENT DOCUMENT SHARING MODAL (WHATSAPP & GMAIL / OWN EMAIL) ─── */}
       {showShareModal && sharingFile && (
-        <div style={{
+        <div className="fmh-modal-overlay" style={{
           position: "fixed",
           inset: 0,
           background: "rgba(15, 23, 42, 0.65)",
@@ -1398,15 +1494,15 @@ export default function ClientFilesPage() {
           alignItems: "center",
           justifyContent: "center",
           zIndex: 1200,
-          padding: "20px",
         }}>
           <div style={{
             background: "#fff",
             borderRadius: "20px",
             maxWidth: "540px",
             width: "100%",
+            maxHeight: "90vh",
+            overflowY: "auto",
             boxShadow: "0 25px 60px rgba(0,0,0,0.35)",
-            overflow: "hidden"
           }}>
             <div style={{
               padding: "20px 24px",
@@ -1442,6 +1538,7 @@ export default function ClientFilesPage() {
                 display: "flex",
                 justifyContent: "space-between",
                 alignItems: "center",
+                flexWrap: "wrap",
                 gap: "12px"
               }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
@@ -1521,7 +1618,7 @@ export default function ClientFilesPage() {
                   </div>
                 </div>
 
-                <div style={{ display: "flex", gap: "10px", marginTop: "4px" }}>
+                <div style={{ display: "flex", gap: "10px", marginTop: "4px", flexWrap: "wrap" }}>
                   <button
                     type="button"
                     onClick={() => handleGmailWebShare(sharingFile)}

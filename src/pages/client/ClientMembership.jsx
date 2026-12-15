@@ -412,9 +412,10 @@ export default function ClientMembership() {
   }
 
   return (
-    <div style={{ padding: "24px", maxWidth: "1200px", margin: "0 auto", fontFamily: "'Inter', sans-serif" }}>
+    <div className="client-page-container" style={{ maxWidth: "1200px", margin: "0 auto", fontFamily: "'Inter', sans-serif" }}>
       {/* ── TOP HERO HEADER ──────────────────────────────────────────────── */}
       <div
+        className="client-membership-hero"
         style={{
           background: isMember
             ? "linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #172554 100%)"
@@ -556,7 +557,7 @@ export default function ClientMembership() {
       {isMember ? (
         <>
           {/* ── CARD & STATS ROW ─────────────────────────────────────── */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "24px", marginBottom: "32px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "24px", marginBottom: "32px" }}>
             {/* Holographic / Glowing Tier Card */}
             <div className="skc-membership-card-wrap">
               <div className={`skc-tier-card ${tierConfig.tierClass}`}>
@@ -634,7 +635,7 @@ export default function ClientMembership() {
           {/* ── TABS: UNLOCKED PRIVILEGES HUB ──────────────────────── */}
           <div style={{ background: "#fff", borderRadius: "20px", boxShadow: "0 2px 14px rgba(0,0,0,0.06)", overflow: "hidden" }}>
             {/* Tab navigation */}
-            <div style={{ display: "flex", borderBottom: "1px solid #e5e7eb", background: "#f9fafb", padding: "6px" }}>
+            <div className="client-membership-tabs">
               {[
                 { id: "meetings", label: "📅 24/7 1-on-1 Meetings", desc: "Private Consultation" },
                 { id: "docs", label: "💬 Priority Docs & Live Query", desc: "Direct Admin Desk" },
@@ -669,7 +670,7 @@ export default function ClientMembership() {
 
             {/* TAB 1: 1-ON-1 MEETINGS */}
             {activeTab === "meetings" && (
-              <div style={{ padding: "28px" }}>
+              <div className="client-membership-tab-body" style={{ padding: "28px" }}>
                 {planType === "SILVER" ? (
                   <div style={{ textAlign: "center", padding: "40px 20px", background: "#f8fafc", borderRadius: "16px", border: "1.5px dashed #cbd5e1" }}>
                     <div style={{ width: "56px", height: "56px", borderRadius: "16px", background: "#fef3c7", color: "#d97706", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 16px", fontSize: "26px" }}>
@@ -711,7 +712,7 @@ export default function ClientMembership() {
                       </p>
                     </div>
 
-                    <form onSubmit={handleBookMeeting} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "20px" }}>
+                    <form onSubmit={handleBookMeeting} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "20px" }}>
                       <div>
                         <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#374151", marginBottom: "6px" }}>
                           Requested Date & Time (24/7 Available) *
@@ -813,7 +814,7 @@ export default function ClientMembership() {
 
             {/* TAB 2: PRIORITY DOCS & LIVE QUERY */}
             {activeTab === "docs" && (
-              <div style={{ padding: "28px" }}>
+              <div className="client-membership-tab-body" style={{ padding: "28px" }}>
                 {planType === "SILVER" ? (
                   <div
                     style={{
@@ -875,7 +876,7 @@ export default function ClientMembership() {
                       </p>
                     </div>
 
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "24px" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "24px" }}>
                       <form onSubmit={handleSendDocQuery}>
                         <div style={{ marginBottom: "14px" }}>
                           <label style={{ display: "block", fontSize: "12px", fontWeight: 700, color: "#374151", marginBottom: "6px" }}>
@@ -1114,7 +1115,7 @@ export default function ClientMembership() {
 
             {/* TAB 3: EXPIRATION-FREE VAULT */}
             {activeTab === "files" && (
-              <div style={{ padding: "28px" }}>
+              <div className="client-membership-tab-body" style={{ padding: "28px" }}>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "10px" }}>
                   <div>
                     <h3 style={{ margin: "0 0 4px", fontSize: "18px", fontWeight: 800, color: "#111827" }}>
@@ -1124,7 +1125,7 @@ export default function ClientMembership() {
                       As an active member, file expiration limits are waived. You have continuous download access.
                     </p>
                   </div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
                     <button
                       type="button"
                       onClick={handleRefreshVault}
@@ -1382,7 +1383,7 @@ export default function ClientMembership() {
         /* ── LOCKED / NOT YET MEMBER VIEW ─────────────────────────── */
         <div>
           {/* Feature Teasers */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "20px", marginBottom: "36px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))", gap: "20px", marginBottom: "36px" }}>
             <div style={{ background: "#fff", borderRadius: "18px", padding: "26px", boxShadow: "0 2px 12px rgba(0,0,0,0.06)", border: "1px solid #e5e7eb" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
                 <span style={{ width: "42px", height: "42px", borderRadius: "10px", background: "#ede9fe", color: "#7c3aed", display: "flex", alignItems: "center", justifyContent: "center" }}>
@@ -1714,7 +1715,7 @@ export default function ClientMembership() {
                   <label style={{ display: "block", fontSize: "12px", fontWeight: "700", color: "#e2e8f0", marginBottom: "8px" }}>
                     Select Extension Duration for Your Current {planType} Plan:
                   </label>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "10px", marginBottom: "16px" }}>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(95px, 1fr))", gap: "10px", marginBottom: "16px" }}>
                     {[
                       { months: 1, price: "₹299", label: "+1 Month", badge: "Short Term" },
                       { months: 6, price: "₹699", label: "+6 Months", badge: "Popular" },
