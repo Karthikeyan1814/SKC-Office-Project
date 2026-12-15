@@ -8,7 +8,7 @@ import { triggerBrowserDownload } from "./fileDownloader";
  * Renders HTML into a real application/pdf Blob and jsPDF instance with crisp fonts, tables, stamps, and layout.
  * Completely off-screen and invisible to the user (opacity 0.001, z-index -999999) to eliminate any visual flashing.
  */
-export async function generateVectorPdfBlob(docHtml, isReceipt = false, docTitle = "Document") {
+export async function generateVectorPdfBlob(docHtml, isReceipt = false) {
   // Mount completely off-screen and invisible to the user
   const mount = document.createElement("div");
   mount.id = "skc-pdf-vector-render";
@@ -32,7 +32,9 @@ export async function generateVectorPdfBlob(docHtml, isReceipt = false, docTitle
     if (document.fonts && document.fonts.ready) {
       try {
         await document.fonts.ready;
-      } catch {}
+      } catch (err) {
+        void err;
+      }
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
 
@@ -122,9 +124,6 @@ export async function shareViaWhatsApp({
   fileName = "Document.pdf",
   fileMimeType = "application/pdf",
   phone = "",
-  title = "Document",
-  message = "",
-  directUrl = "",
 }) {
   const phoneClean = (phone || "").replace(/\D/g, "");
   const baseFileName = fileName ? fileName.trim() : "Document.pdf";

@@ -1,7 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import api from "../../api/axiosInstance";
 import toast from "react-hot-toast";
 import "../../styles/AccessManagement.css";
+import { getAuthUserId } from "../../utils/tokenHelper";
 import {
   HiOutlineShieldCheck,
   HiOutlineUserPlus,
@@ -22,18 +23,67 @@ import {
   HiOutlineCheckBadge,
   HiOutlineArrowRight,
   HiOutlineXMark,
+  HiOutlineClock,
+  HiOutlineCalendarDays,
 } from "react-icons/hi2";
+
+function formatActivityDateTime(isoStr) {
+  if (!isoStr) return "—";
+  const d = new Date(isoStr);
+  if (isNaN(d.getTime())) return isoStr;
+  return d.toLocaleString("en-IN", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  });
+}
+
+function formatSessionDuration(loginIso, logoutIso, isOnline) {
+  if (!loginIso) return "—";
+  const start = new Date(loginIso).getTime();
+  const end = logoutIso ? new Date(logoutIso).getTime() : (isOnline ? Date.now() : start);
+  if (isNaN(start) || isNaN(end) || end < start) return "—";
+  const totalSec = Math.floor((end - start) / 1000);
+  const hrs = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  if (hrs > 0) return `${hrs}h ${mins}m`;
+  if (mins > 0) return `${mins}m ${secs}s`;
+  return `${secs}s`;
+}
+
+function formatLogoutReason(reason, isOnline) {
+  if (isOnline) return "Active Session (Live)";
+  if (!reason) return "Logged Out";
+  const map = {
+    MANUAL_LOGOUT: "Manual Sign Out",
+    TAB_CLOSED: "Browser Tab Closed",
+    TAB_CLOSED_OR_EXPIRED: "Tab Closed / Session Expired",
+    SESSION_EXPIRED: "Session Expired",
+    ADMIN_DEACTIVATED: "Deactivated by Admin",
+  };
+  return map[reason] || reason;
+}
 
 export default function AccessManagementPage() {
   const [activeTab, setActiveTab] = useState("STAFF"); // "STAFF" | "CLIENT" | "ADMIN" | "CREATE_ROLE"
   const [loading, setLoading] = useState(true);
 
   // Current logged in admin ID
-  const currentAdminId = Number(localStorage.getItem("skc-id") || 0);
+  const currentAdminId = Number(getAuthUserId() || 0);
 
-  // ── 1. STAFF STATE ────────────────────────────────────────────────────────
+  // ── 1. STAFF STATE & REAL-TIME SESSION LOGS ───────────────────────────────
   const [staffList, setStaffList] = useState([]);
   const [staffSearch, setStaffSearch] = useState("");
+  const [liveStatusMap, setLiveStatusMap] = useState({});
+  const [staffLogs, setStaffLogs] = useState([]);
+  const [logPeriod, setLogPeriod] = useState("WEEK"); // "WEEK" | "MONTH" | "ALL"
+  const [selectedLogStaffId, setSelectedLogStaffId] = useState("ALL");
+  const [loadingLogs, setLoadingLogs] = useState(false);
 
   // ── 2. CLIENT STATE ───────────────────────────────────────────────────────
   const [clientList, setClientList] = useState([]);
@@ -99,9 +149,38 @@ export default function AccessManagementPage() {
     }
   };
 
+  const fetchStaffActivity = useCallback(async (periodOverride, staffIdOverride, silent = false) => {
+    const activePeriod = periodOverride || logPeriod;
+    const activeStaffFilter = staffIdOverride !== undefined ? staffIdOverride : selectedLogStaffId;
+    if (!silent) setLoadingLogs(true);
+    try {
+      const params = new URLSearchParams({ period: activePeriod });
+      if (activeStaffFilter && activeStaffFilter !== "ALL") {
+        params.set("staffId", activeStaffFilter);
+      }
+      const res = await api.get(`/Admin/Access/Staff/Activity?${params.toString()}`);
+      setLiveStatusMap(res.data?.liveMap || {});
+      setStaffLogs(res.data?.logs || []);
+    } catch (err) {
+      void err;
+    } finally {
+      if (!silent) setLoadingLogs(false);
+    }
+  }, [logPeriod, selectedLogStaffId]);
+
   useEffect(() => {
     fetchAllData();
   }, []);
+
+  // Poll live staff presence & activity logs every 8 seconds while on Staff tab
+  useEffect(() => {
+    if (activeTab !== "STAFF") return undefined;
+    fetchStaffActivity(logPeriod, selectedLogStaffId, false);
+    const interval = setInterval(() => {
+      fetchStaffActivity(logPeriod, selectedLogStaffId, true);
+    }, 8000);
+    return () => clearInterval(interval);
+  }, [activeTab, logPeriod, selectedLogStaffId, fetchStaffActivity]);
 
   // ── STAFF HANDLERS (Direct, no OTP) ───────────────────────────────────────
   const handleToggleStaffActive = async (id) => {
@@ -115,8 +194,12 @@ export default function AccessManagementPage() {
   };
 
   const handleResetStaffPassword = async (id) => {
-    const password = window.prompt("Enter new password for staff member (min 4 characters):");
+    const password = window.prompt("Enter new password for staff member (min 8 characters):");
     if (!password) return;
+    if (password.trim().length < 8) {
+      toast.error("Password must be at least 8 characters long");
+      return;
+    }
     try {
       const res = await api.post(`/Admin/Access/Staff/ResetPassword/${id}`, { password });
       toast.success(res.data.message || "Staff password reset successfully");
@@ -323,7 +406,7 @@ export default function AccessManagementPage() {
       <div className="am-header">
         <div>
           <h1 className="am-header-title">
-            <HiOutlineShieldCheck size={26} color="#059669" />
+            <HiOutlineShieldCheck size={23} color="#059669" />
             Access &amp; Role Management
           </h1>
           <p className="am-header-sub">
@@ -396,15 +479,30 @@ export default function AccessManagementPage() {
               )}
             </div>
 
-            <button
-              onClick={() => {
-                setActiveTab("CREATE_ROLE");
-                setRoleTypeToCreate("STAFF");
-              }}
-              className="am-btn am-btn-primary"
-            >
-              <HiOutlineUserPlus size={15} /> Add Staff Credential
-            </button>
+            <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+              <span
+                className="am-badge"
+                style={{
+                  background: Object.keys(liveStatusMap).length > 0 ? "#dcfce7" : "#f1f5f9",
+                  color: Object.keys(liveStatusMap).length > 0 ? "#166534" : "#64748b",
+                  padding: "6px 12px",
+                  fontSize: "12px",
+                  fontWeight: 800,
+                }}
+              >
+                ● Live Online Now: {Object.values(liveStatusMap).filter((v) => v?.online).length} / {staffList.length}
+              </span>
+
+              <button
+                onClick={() => {
+                  setActiveTab("CREATE_ROLE");
+                  setRoleTypeToCreate("STAFF");
+                }}
+                className="am-btn am-btn-primary"
+              >
+                <HiOutlineUserPlus size={15} /> Add Staff Credential
+              </button>
+            </div>
           </div>
 
           {/* Staff Table */}
@@ -415,19 +513,23 @@ export default function AccessManagementPage() {
                   <th>Staff Officer</th>
                   <th>Designation</th>
                   <th>Contact</th>
-                  <th>Status</th>
+                  <th>Live Session</th>
+                  <th>Account Status</th>
                   <th style={{ textAlign: "right" }}>Actions</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredStaff.length === 0 ? (
                   <tr>
-                    <td colSpan={5} style={{ textAlign: "center", padding: "32px", color: "#94a3b8" }}>
+                    <td colSpan={6} style={{ textAlign: "center", padding: "32px", color: "#94a3b8" }}>
                       No staff members found matching query.
                     </td>
                   </tr>
                 ) : (
-                  filteredStaff.map((s) => (
+                  filteredStaff.map((s) => {
+                    const liveInfo = liveStatusMap[s.id] || liveStatusMap[String(s.id)];
+                    const isOnline = Boolean(liveInfo?.online);
+                    return (
                     <tr key={s.id}>
                       <td>
                         <div className="am-user-cell">
@@ -453,6 +555,41 @@ export default function AccessManagementPage() {
                       </td>
 
                       <td>
+                        {isOnline ? (
+                          <div>
+                            <span
+                              className="am-badge"
+                              style={{
+                                background: "#dcfce7",
+                                color: "#15803d",
+                                border: "1px solid #86efac",
+                                fontWeight: 800,
+                              }}
+                            >
+                              ● Active (Live)
+                            </span>
+                            {liveInfo?.loginAt && (
+                              <div style={{ fontSize: "11px", color: "#475569", marginTop: "3px" }}>
+                                Since {formatActivityDateTime(liveInfo.loginAt)}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <span
+                            className="am-badge"
+                            style={{
+                              background: "#f1f5f9",
+                              color: "#64748b",
+                              border: "1px solid #e2e8f0",
+                              fontWeight: 700,
+                            }}
+                          >
+                            ○ Not Active
+                          </span>
+                        )}
+                      </td>
+
+                      <td>
                         <span className={`am-badge ${s.active ? "active" : "deactivated"}`}>
                           {s.active ? <HiOutlineCheckCircle size={13} /> : <HiOutlineXCircle size={13} />}
                           {s.active ? "Active" : "Deactivated"}
@@ -461,6 +598,14 @@ export default function AccessManagementPage() {
 
                       <td style={{ textAlign: "right" }}>
                         <div className="am-actions-cell">
+                          <button
+                            onClick={() => setSelectedLogStaffId(String(s.id))}
+                            className="am-btn am-btn-outline"
+                            title="Filter login/logout history for this staff member"
+                          >
+                            <HiOutlineClock size={12} /> Logs
+                          </button>
+
                           {/* Toggle Active Button (Direct, no OTP) */}
                           <button
                             onClick={() => handleToggleStaffActive(s.id)}
@@ -491,10 +636,182 @@ export default function AccessManagementPage() {
                         </div>
                       </td>
                     </tr>
-                  ))
+                  );
+                  })
                 )}
               </tbody>
             </table>
+          </div>
+
+          {/* ── STAFF LOGIN & LOGOUT ACTIVITY HISTORY LOGS (sessionStorage tracked) ── */}
+          <div
+            style={{
+              marginTop: "24px",
+              background: "#ffffff",
+              borderRadius: "14px",
+              border: "1px solid #e2e8f0",
+              padding: "18px 20px",
+              boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "12px",
+                marginBottom: "14px",
+              }}
+            >
+              <div>
+                <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 800, color: "#0f172a", display: "flex", alignItems: "center", gap: "8px" }}>
+                  <HiOutlineClock size={19} color="#4f46e5" />
+                  Staff Login &amp; Logout Activity History
+                </h3>
+                <p style={{ margin: "3px 0 0 0", fontSize: "12px", color: "#64748b" }}>
+                  Real-time sessionStorage tracking with exact login/logout date &amp; time, duration, and live online status
+                </p>
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                {/* Period Filter Buttons: This Week / This Month / All */}
+                <div className="am-filter-chips">
+                  {[
+                    { key: "WEEK", label: "This Week" },
+                    { key: "MONTH", label: "This Month" },
+                    { key: "ALL", label: "All Time" },
+                  ].map((f) => (
+                    <button
+                      key={f.key}
+                      type="button"
+                      onClick={() => setLogPeriod(f.key)}
+                      className={`am-filter-chip ${logPeriod === f.key ? "active" : ""}`}
+                    >
+                      <HiOutlineCalendarDays size={13} style={{ marginRight: "4px", verticalAlign: "middle" }} />
+                      {f.label}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Staff Member Selector */}
+                <select
+                  value={selectedLogStaffId}
+                  onChange={(e) => setSelectedLogStaffId(e.target.value)}
+                  style={{
+                    padding: "7px 11px",
+                    borderRadius: "8px",
+                    border: "1px solid #cbd5e1",
+                    fontSize: "12.5px",
+                    color: "#334155",
+                    background: "#f8fafc",
+                    fontWeight: 600,
+                  }}
+                >
+                  <option value="ALL">All Staff Members</option>
+                  {staffList.map((st) => (
+                    <option key={st.id} value={String(st.id)}>
+                      {st.name} (#{st.id})
+                    </option>
+                  ))}
+                </select>
+
+                <button
+                  type="button"
+                  onClick={() => fetchStaffActivity(logPeriod, selectedLogStaffId, false)}
+                  className="am-btn am-btn-outline"
+                  title="Refresh live activity logs"
+                >
+                  <HiOutlineArrowPath size={13} /> Refresh
+                </button>
+              </div>
+            </div>
+
+            <div className="am-table-wrap">
+              <table className="am-table">
+                <thead>
+                  <tr>
+                    <th>Staff Member</th>
+                    <th>Live Session Status</th>
+                    <th>Logged In (Date &amp; Time)</th>
+                    <th>Logged Out (Date &amp; Time)</th>
+                    <th>Duration</th>
+                    <th>Activity / IP</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loadingLogs && staffLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ textAlign: "center", padding: "24px", color: "#94a3b8" }}>
+                        Loading staff session history...
+                      </td>
+                    </tr>
+                  ) : staffLogs.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} style={{ textAlign: "center", padding: "24px", color: "#94a3b8" }}>
+                        No staff login/logout records found for this filter ({logPeriod === "WEEK" ? "This Week" : logPeriod === "MONTH" ? "This Month" : "All Time"}).
+                      </td>
+                    </tr>
+                  ) : (
+                    staffLogs.map((log) => {
+                      const isSessionActive = log.status === "ACTIVE";
+                      return (
+                        <tr key={log.id} style={{ background: isSessionActive ? "#f0fdf4" : "inherit" }}>
+                          <td>
+                            <div className="am-user-name">{log.staffName || `Staff #${log.staffId}`}</div>
+                            <div className="am-user-meta">
+                              {log.designation || "Staff Officer"} • {log.staffMobile || log.staffEmail || ""}
+                            </div>
+                          </td>
+                          <td>
+                            {isSessionActive ? (
+                              <span
+                                className="am-badge"
+                                style={{
+                                  background: "#dcfce7",
+                                  color: "#15803d",
+                                  border: "1px solid #86efac",
+                                  fontWeight: 800,
+                                }}
+                              >
+                                ● Active (Logged In)
+                              </span>
+                            ) : (
+                              <span
+                                className="am-badge"
+                                style={{
+                                  background: "#f1f5f9",
+                                  color: "#475569",
+                                  border: "1px solid #cbd5e1",
+                                  fontWeight: 700,
+                                }}
+                              >
+                                ○ Not Active (Logged Out)
+                              </span>
+                            )}
+                          </td>
+                          <td style={{ fontSize: "12.5px", color: "#0f172a", fontWeight: 600 }}>
+                            {formatActivityDateTime(log.loginAt)}
+                          </td>
+                          <td style={{ fontSize: "12.5px", color: isSessionActive ? "#15803d" : "#475569", fontWeight: isSessionActive ? 700 : 500 }}>
+                            {isSessionActive ? "Live Now..." : formatActivityDateTime(log.logoutAt)}
+                          </td>
+                          <td style={{ fontSize: "12.5px", fontWeight: 700, color: "#1e40af" }}>
+                            {formatSessionDuration(log.loginAt, log.logoutAt, isSessionActive)}
+                          </td>
+                          <td style={{ fontSize: "11.5px", color: "#64748b" }}>
+                            <div style={{ fontWeight: 600, color: "#334155" }}>
+                              {formatLogoutReason(log.logoutReason, isSessionActive)}
+                            </div>
+                            {log.ipAddress && <div>IP: {log.ipAddress}</div>}
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
@@ -888,7 +1205,7 @@ export default function AccessManagementPage() {
                 </div>
 
                 <div className="am-form-group" style={{ marginTop: "6px" }}>
-                  <label className="am-label">Initial Login Password (min 4 characters) *</label>
+                  <label className="am-label">Initial Login Password (min 8 characters) *</label>
                   <input
                     type="password"
                     required
@@ -979,7 +1296,7 @@ export default function AccessManagementPage() {
                 </div>
 
                 <div className="am-form-group" style={{ marginTop: "6px" }}>
-                  <label className="am-label">Administrator Password (min 4 chars) *</label>
+                  <label className="am-label">Administrator Password (min 8 chars) *</label>
                   <input
                     type="password"
                     required

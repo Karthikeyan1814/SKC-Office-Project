@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Kathiravan &amp; Co. | Obsidian Audit Vault — Sample Layout 08</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #070b0a;
+      --surface: #0f1715;
+      --card: rgba(20, 31, 28, 0.85);
+      --mint: #34d399;
+      --mint-dim: rgba(52, 211, 153, 0.14);
+      --platinum: #e2e8f0;
+      --muted: #94a3b8;
+      --border: rgba(52, 211, 153, 0.22);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--platinum); font-family: 'Plus Jakarta Sans', sans-serif; line-height: 1.6; overflow-x: hidden; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(7, 11, 10, 0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav { max-width: 1260px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; }
+    .vault-mark {
+      width: 40px; height: 40px; border-radius: 10px;
+      border: 1.5px solid var(--mint); color: var(--mint);
+      display: grid; place-items: center; font-family: 'Playfair Display', serif; font-weight: 700;
+    }
+    nav { display: flex; gap: 24px; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+    nav a:hover { color: var(--mint); }
+    .btn-mint {
+      background: linear-gradient(135deg, #34d399, #059669); color: #022c22;
+      border: none; border-radius: 10px; padding: 10px 18px; font-weight: 800; font-size: 13px; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-mint:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(52, 211, 153, 0.35); }
+    .btn-wire {
+      background: transparent; border: 1px solid var(--border); color: var(--mint);
+      border-radius: 10px; padding: 9px 15px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+
+    .container { max-width: 1260px; margin: 0 auto; padding: 0 24px; }
+    .hero { padding: 68px 0; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 40px; align-items: center; }
+    .badge-mint {
+      display: inline-block; padding: 5px 12px; border-radius: 999px;
+      background: var(--mint-dim); border: 1px solid var(--border); color: var(--mint);
+      font-size: 11.5px; font-weight: 800; letter-spacing: 0.8px; margin-bottom: 16px;
+    }
+    .hero h1 { font-family: 'Playfair Display', serif; font-size: clamp(32px, 4.4vw, 52px); line-height: 1.12; color: #fff; margin-bottom: 14px; }
+    .hero p { color: var(--muted); font-size: 15.5px; margin-bottom: 24px; }
+
+    /* Interactive Pre-Deposit & Statutory Checker */
+    .estimator-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+    }
+    .estimator-box h3 { font-family: 'Playfair Display', serif; font-size: 22px; color: #fff; margin-bottom: 6px; }
+    .estimator-box label { display: block; font-size: 12px; color: var(--muted); margin: 12px 0 6px; font-weight: 700; }
+    .estimator-box select, .estimator-box input {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14);
+      background: #090d0c; color: #fff; font-family: inherit; font-size: 13.5px;
+    }
+    .est-output {
+      margin-top: 16px; padding: 14px; border-radius: 12px; background: var(--mint-dim); border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .est-output strong { color: var(--mint); display: block; font-size: 15px; margin-bottom: 4px; }
+
+    /* 6 Audit & Litigation Pillars */
+    section { padding: 64px 0; border-top: 1px solid rgba(255,255,255,0.06); }
+    .sec-h { font-family: 'Playfair Display', serif; font-size: clamp(26px, 3vw, 38px); color: #fff; margin-bottom: 10px; }
+    .pillars-6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+    .p-card {
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 24px;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .p-card:hover { transform: translateY(-5px); border-color: var(--mint); }
+    .p-card h4 { font-size: 17px; color: var(--mint); margin-bottom: 8px; }
+    .p-card p { font-size: 13.5px; color: var(--muted); }
+
+    /* Process & Services */
+    .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px; }
+    .list-box { background: var(--surface); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; padding: 26px; }
+    .list-item { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.07); display: flex; justify-content: space-between; gap: 12px; font-size: 13.5px; }
+    .list-item:last-child { border-bottom: none; }
+
+    footer { padding: 28px 24px; text-align: center; color: var(--muted); font-size: 13px; border-top: 1px solid rgba(255,255,255,0.08); }
+
+    @media (max-width: 920px) {
+      .hero, .pillars-6, .split-2 { grid-template-columns: 1fr; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="#" class="brand">
+        <div class="vault-mark">SK</div>
+        <div><strong>Sri Kathiravan &amp; Co.</strong><div style="font-size:11px;color:var(--mint);">Private Audit &amp; Tax Vault</div></div>
+      </a>
+      <nav>
+        <a href="#pillars">Audit Pillars</a>
+        <a href="#services">Service Matrix</a>
+        <a href="#office">Salem Office</a>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-wire" onclick="toggleLang()" id="langT">தமிழ்</button>
+        <button class="btn-mint" onclick="window.open('https://wa.me/918807836326','_blank')">Book Audit</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" style="border-top:none;">
+      <div>
+        <span class="badge-mint">STATUTORY ASSURANCE • TAX LITIGATION</span>
+        <h1 id="h1Vault">Protected Financials. Authoritative Audit &amp; GST Defense.</h1>
+        <p>“சரியான ஆலோசனை இன்று... பாதுகாப்பான வணிகம் நாளை.” Trusted by 500+ enterprises across Tamil Nadu for Section 44AB Tax Audits, GSTR-9C Reconciliations, SCN Replies, and APL-01 Appeals.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-mint" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp Free Notice Review</button>
+          <button class="btn-wire" onclick="location.href='tel:+918807836326'">Call +91 8807836326</button>
+        </div>
+      </div>
+
+      <div class="estimator-box">
+        <h3>Interactive Audit &amp; Appeal Checker</h3>
+        <p style="font-size:12.5px;color:var(--muted);">Check mandatory statutory forms or Section 107(6) pre-deposit estimates.</p>
+        <label>Select Requirement</label>
+        <select id="estMode" onchange="calcEst()">
+          <option value="APPEAL">GST Appeal (APL-01) Pre-Deposit (10% of Disputed Tax)</option>
+          <option value="AUDIT_44AB">Sec 44AB Tax Audit Checklist (Form 3CD)</option>
+          <option value="GSTR_9C">GSTR-9C Reconciliation Audit</option>
+        </select>
+        <label id="amtLabel">Disputed Tax Amount (₹)</label>
+        <input type="number" id="amtInput" value="250000" oninput="calcEst()" />
+        <div class="est-output" id="estOut">
+          <strong>Estimated Pre-Deposit u/s 107(6): ₹25,000</strong>
+          10% of disputed tax amount (subject to statutory cap) + 100% admitted tax before filing APL-01 within 3 months.
+        </div>
+      </div>
+    </section>
+
+    <section id="pillars">
+      <h2 class="sec-h">Six Core Audit &amp; Litigation Pillars</h2>
+      <div class="pillars-6">
+        <div class="p-card"><h4>Sec 44AB Tax Audit</h4><p>Form 3CA/3CB &amp; 3CD audit certification with zero TDS or 43B(h) compliance gaps.</p></div>
+        <div class="p-card"><h4>GSTR-9 &amp; 9C Audit</h4><p>Annual return &amp; audited reconciliation statement tying books to GST portal.</p></div>
+        <div class="p-card"><h4>SCN Defense (73/74)</h4><p>Bare-act replies to Show Cause Notices, ASMT-10, DRC-01 &amp; Rule 86A blocks.</p></div>
+        <div class="p-card"><h4>APL-01 Appeals</h4><p>Appellate grounds backed by High Court &amp; Supreme Court precedents.</p></div>
+        <div class="p-card"><h4>Internal &amp; Stock Audit</h4><p>Inventory, cash control &amp; monthly Tally verification for MSMEs.</p></div>
+        <div class="p-card"><h4>Bank CMA &amp; Loans</h4><p>CMA data, working capital project reports &amp; term loan packs.</p></div>
+      </div>
+    </section>
+
+    <section id="services">
+      <h2 class="sec-h">10 Services &amp; 4-Step Resolution</h2>
+      <div class="split-2">
+        <div class="list-box">
+          <h3 style="color:#fff;margin-bottom:12px;">Complete Service Suite</h3>
+          <div class="list-item"><span>01. GST Registration &amp; Amendments</span><span style="color:var(--mint);">Online</span></div>
+          <div class="list-item"><span>02. GST Periodic &amp; Annual Filing</span><span style="color:var(--mint);">GSTR-1/3B/9</span></div>
+          <div class="list-item"><span>03. GST Notice Reply (SCN / ASMT)</span><span style="color:var(--mint);">Sec 73/74</span></div>
+          <div class="list-item"><span>04. GST Appeal Filing (APL-01)</span><span style="color:var(--mint);">Appellate</span></div>
+          <div class="list-item"><span>05. E-Way Bill Detention Defense</span><span style="color:var(--mint);">Sec 129/130</span></div>
+          <div class="list-item"><span>06. Income Tax Filing (ITR-1 to 7)</span><span style="color:var(--mint);">Direct Tax</span></div>
+          <div class="list-item"><span>07. IT Refunds &amp; Sec 154 / 143(1)</span><span style="color:var(--mint);">Recovery</span></div>
+          <div class="list-item"><span>08. Banking CMA &amp; Loan Advisory</span><span style="color:var(--mint);">Finance</span></div>
+          <div class="list-item"><span>09. Statutory &amp; GSTR-9C Audit</span><span style="color:var(--mint);">44AB / 9C</span></div>
+          <div class="list-item"><span>10. Tally Bookkeeping &amp; Training</span><span style="color:var(--mint);">Compliance</span></div>
+        </div>
+        <div class="list-box" id="office">
+          <h3 style="color:#fff;margin-bottom:12px;">4-Step Execution &amp; Office</h3>
+          <div class="list-item"><span>Step 01 — Share Notice / Books</span><span style="color:var(--muted);">WhatsApp / Email</span></div>
+          <div class="list-item"><span>Step 02 — Free Initial Review</span><span style="color:var(--muted);">Demand Analysis</span></div>
+          <div class="list-item"><span>Step 03 — Bare-Act Drafting</span><span style="color:var(--muted);">Case Law Backed</span></div>
+          <div class="list-item"><span>Step 04 — Filing &amp; Hearing</span><span style="color:var(--muted);">Until Closure</span></div>
+          <div style="margin-top:20px;padding:18px;border-radius:12px;background:rgba(255,255,255,0.04);">
+            <strong style="color:var(--mint);display:block;margin-bottom:4px;">Vel Murugan — Tax | Audit | Advisory</strong>
+            <p style="font-size:13px;color:var(--muted);">KKP Complex, Salem Main Road, Old Post Office, 2nd Floor, Jalakandapuram - 636501, Salem, TN.</p>
+            <p style="font-size:13px;color:#fff;margin-top:8px;">📞 +91 8807836326 • ✉️ info@skctaxconsultants.com</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Sri Kathiravan &amp; Co. • Sample Layout 08: Obsidian Audit Vault</footer>
+
+  <script>
+    function calcEst() {
+      const mode = document.getElementById("estMode").value;
+      const amt = Math.max(0, Number(document.getElementById("amtInput").value) || 0);
+      const lbl = document.getElementById("amtLabel");
+      const out = document.getElementById("estOut");
+      if (mode === "APPEAL") {
+        lbl.textContent = "Disputed Tax Amount (₹)";
+        const pre = Math.round(amt * 0.1);
+        out.innerHTML = `<strong>Estimated Pre-Deposit u/s 107(6): ₹${pre.toLocaleString("en-IN")}</strong>10% of disputed tax + 100% admitted tax before filing APL-01 within Rule 108 window.`;
+      } else if (mode === "AUDIT_44AB") {
+        lbl.textContent = "Annual Business Turnover (₹)";
+        out.innerHTML = `<strong>Sec 44AB Tax Audit Pack (Form 3CA/3CB-3CD)</strong>Full ledger scrutiny, 43B(h) MSME payment audit, TDS verification & e-filing certification.`;
+      } else {
+        lbl.textContent = "Annual Aggregate Turnover (₹)";
+        out.innerHTML = `<strong>GSTR-9 & 9C Reconciliation Audit</strong>Outward supply, tax rate & GSTR-2B ITC tie-out between audited books and GST portal.`;
+      }
+    }
+    let ta = false;
+    function toggleLang() {
+      ta = !ta;
+      document.getElementById("langT").textContent = ta ? "EN" : "தமிழ்";
+      document.getElementById("h1Vault").textContent = ta
+        ? "பாதுகாப்பான நிதி கணக்குகள். உறுதியான தணிக்கை & ஜிஎஸ்டி தற்காப்பு."
+        : "Protected Financials. Authoritative Audit & GST Defense.";
+    }
+  </script>
+</body>
+</html>

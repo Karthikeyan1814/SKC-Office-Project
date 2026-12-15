@@ -2,7 +2,7 @@
     min-height: 200vh;
     width: 100%;
     z-index: 0;
-    margin-top: 10vh;
+    margin-top: 3vh;
     background-color: var(--page-floor, white);
     font-family: var(--font1);
     transition: background-color 0.3s ease;

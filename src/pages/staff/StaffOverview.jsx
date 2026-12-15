@@ -369,7 +369,7 @@ export default function StaffOverview() {
                 fontWeight: stats.unreadNotifications > 0 ? "700" : "500",
               }}
             >
-              {stats.unreadNotifications > 0 ? "● Unread Alerts &rarr;" : "All Caught Up &rarr;"}
+              {stats.unreadNotifications > 0 ? "● Unread Alerts →" : "All Caught Up →"}
             </span>
           </div>
           <div className="staff-metric-icon-box emerald">

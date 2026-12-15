@@ -22,6 +22,7 @@ import {
 import api from "../api/axiosInstance";
 import toast from "react-hot-toast";
 import { useUniversalTheme } from "../context/ThemeContext";
+import { getAuthRole, notifyStaffLogout, clearUserSession } from "../utils/tokenHelper";
 
 const getMenuItems = (role, membershipStatus, membershipEnabled = false) => {
   const adminMenu = [
@@ -121,7 +122,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
   const open = isOpen !== undefined ? isOpen : internalOpen;
   const setOpen = setIsOpen !== undefined ? setIsOpen : setInternalOpen;
 
-  const role = localStorage.getItem("skc-role") || "CLIENT";
+  const role = getAuthRole() || "CLIENT";
   const menuItems = getMenuItems(role, membershipStatus, membershipEnabled);
 
   // Fetch unread notification count, membership pending count, client membership status & global settings
@@ -183,11 +184,9 @@ export default function Sidebar({ isOpen, setIsOpen }) {
     return () => clearInterval(interval);
   }, [role]);
 
-  const handleSignOut = () => {
-    localStorage.removeItem("skc-token");
-    localStorage.removeItem("skc-role");
-    localStorage.removeItem("skc-name");
-    localStorage.removeItem("skc-id");
+  const handleSignOut = async () => {
+    await notifyStaffLogout("MANUAL_LOGOUT");
+    clearUserSession(false);
     toast.success("Signed out successfully");
     navigate("/SignIn");
   };
@@ -280,7 +279,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
 
         {/* Footer Actions */}
         <div className="sidebar-footer">
-          {role === "ADMIN" && (
+          {/* {role === "ADMIN" && (
             <button
               className="sidebar-theme-btn"
               onClick={() => setIsThemeModalOpen(true)}
@@ -294,7 +293,7 @@ export default function Sidebar({ isOpen, setIsOpen }) {
                 Theme &amp; Colors
               </span>
             </button>
-          )}
+          )} */}
 
           <button
             className="sidebar-signout-btn"

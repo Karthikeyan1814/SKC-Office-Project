@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from "react";
+import { useNavigate } from "react-router-dom";
 import api from "../../api/axiosInstance";
 import toast from "react-hot-toast";
 import "../../styles/BillingPage.css";
@@ -45,7 +46,7 @@ import {
   downloadVectorPdf,
   downloadBlob,
 } from "../../utils/whatsappShareHelper";
-import { buildDocPrintHtml } from "../../utils/billingPrintTemplate";
+import { buildDocPrintHtml, escapeHtml, getBillingAccentPalette } from "../../utils/billingPrintTemplate";
 
 // Default Firm Information
 const DEFAULT_FIRM = {
@@ -80,6 +81,7 @@ const ACCENT_COLORS = [
 const INITIAL_ARCHIVE_DATA = [];
 
 export default function BillingInvoiceReceiptPage() {
+  const navigate = useNavigate();
   // Active View: "DASHBOARD" (default) or "CREATOR"
   const [activeView, setActiveView] = useState("DASHBOARD");
 
@@ -88,6 +90,10 @@ export default function BillingInvoiceReceiptPage() {
 
   // Selected Accent Theme
   const [accentColor, setAccentColor] = useState("#1e40af");
+  const themePalette = useMemo(
+    () => getBillingAccentPalette(accentColor, mode === "RECEIPT" ? "#059669" : "#1e40af"),
+    [accentColor, mode]
+  );
 
   // Firm Details (Editable & Globally Synced)
   const [firm, setFirm] = useState(() => {
@@ -127,11 +133,11 @@ export default function BillingInvoiceReceiptPage() {
   const [receiptNumber, setReceiptNumber] = useState("");
 
   // Dates
-  const [docDate, setDocDate] = useState(new Date().toISOString().split("T")[0]);
-  const [docTime, setDocTime] = useState(
+  const [docDate, setDocDate] = useState(() => new Date().toISOString().split("T")[0]);
+  const [docTime, setDocTime] = useState(() =>
     new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
   );
-  const [dueDate, setDueDate] = useState(
+  const [dueDate, setDueDate] = useState(() =>
     new Date(Date.now() + 15 * 86400000).toISOString().split("T")[0]
   );
   const [referenceNo, setReferenceNo] = useState("");
@@ -156,7 +162,6 @@ export default function BillingInvoiceReceiptPage() {
     showHsn: true,
     showUnit: true,
     showDiscount: true,
-    showTaxBreakup: true,
     showBankDetails: true,
     showAmountInWords: true,
     showTerms: true,
@@ -295,7 +300,6 @@ export default function BillingInvoiceReceiptPage() {
       quantity: 1,
       rate: 0,
       discountPercent: 0,
-      gstPercent: 18,
       customValues: {},
     },
   ]);
@@ -822,31 +826,19 @@ export default function BillingInvoiceReceiptPage() {
     return items.map((item) => {
       const gross = (Number(item.quantity) || 0) * (Number(item.rate) || 0);
       const discount = gross * ((Number(item.discountPercent) || 0) / 100);
-      const taxable = gross - discount;
-      const gstAmount = taxable * ((Number(item.gstPercent) || 0) / 100);
-      const total = taxable + gstAmount;
+      const total = gross - discount;
       return {
         ...item,
         gross,
         discount,
-        taxable,
-        gstAmount,
         total,
       };
     });
   }, [items]);
 
-  const subtotal = useMemo(() => {
-    return itemsCalculated.reduce((sum, item) => sum + item.taxable, 0);
-  }, [itemsCalculated]);
-
-  const totalGst = useMemo(() => {
-    return itemsCalculated.reduce((sum, item) => sum + item.gstAmount, 0);
-  }, [itemsCalculated]);
-
   const currentInvoiceTotal = useMemo(() => {
-    return subtotal + totalGst;
-  }, [subtotal, totalGst]);
+    return itemsCalculated.reduce((sum, item) => sum + item.total, 0);
+  }, [itemsCalculated]);
 
   const intermediateTotal = useMemo(() => {
     return intermediateRows.reduce((sum, row) => {
@@ -1008,7 +1000,6 @@ export default function BillingInvoiceReceiptPage() {
         quantity: 1,
         rate: 0,
         discountPercent: 0,
-        gstPercent: 18,
         customValues: {},
       },
     ]);
@@ -1101,10 +1092,13 @@ export default function BillingInvoiceReceiptPage() {
       paymentMode: paymentMode,
       paymentDetails: {
         ...paymentDetails,
+        accentColor,
+        allocatedInvoiceNumber: mode === "RECEIPT" ? (allocatedInvoiceDocNumber || "") : "",
         totalOutstanding: Number(totalOutstanding) || 0,
         declaredAdjustmentDiff: diff,
         declaredAdjustmentNote: note,
       },
+      accentColor: accentColor,
       receiptTowards: receiptTowards,
       items: items,
       customColumns: customColumns,
@@ -1175,6 +1169,10 @@ export default function BillingInvoiceReceiptPage() {
             ...(targetInv.receiptNumbers || []).filter((r) => r !== record.docNumber),
             record.docNumber,
           ],
+          paymentDetails: {
+            ...(targetInv.paymentDetails || {}),
+            receiptHistory: [...existingHistory, receiptEntry],
+          },
         };
 
         updated[targetInvIndex] = updatedInvoice;
@@ -1201,6 +1199,12 @@ export default function BillingInvoiceReceiptPage() {
   // ─── LOAD DOCUMENT INTO EDITOR ───
   const handleLoadDocument = (doc) => {
     setMode(doc.type);
+    const savedAccent = doc.accentColor || doc.paymentDetails?.accentColor;
+    if (savedAccent) {
+      setAccentColor(savedAccent);
+    } else {
+      setAccentColor(doc.type === "RECEIPT" ? "#059669" : "#1e40af");
+    }
     if (doc.type === "INVOICE") setInvoiceNumber(doc.docNumber);
     else setReceiptNumber(doc.docNumber);
 
@@ -1337,7 +1341,7 @@ export default function BillingInvoiceReceiptPage() {
       <html lang="en">
         <head>
           <meta charset="UTF-8">
-          <title>${docTitle}</title>
+          <title>${escapeHtml(docTitle)}</title>
           <link rel="preconnect" href="https://fonts.googleapis.com">
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
           <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -1532,7 +1536,6 @@ export default function BillingInvoiceReceiptPage() {
         quantity: 1,
         rate: 0,
         discountPercent: 0,
-        gstPercent: 18,
         customValues: {},
       },
     ]);
@@ -1606,9 +1609,8 @@ export default function BillingInvoiceReceiptPage() {
 
     const idxW = 3.5;
     const qtyW = 5.5;
-    const rateW = 10.0;
-    const gstW = 6.5;
-    const totalW = 13.5;
+    const rateW = 11.0;
+    const totalW = 14.0;
 
     const dateW = showDate ? 8.5 : 0;
     const hsnW = showHsn ? 8.0 : 0;
@@ -1618,7 +1620,7 @@ export default function BillingInvoiceReceiptPage() {
     const totalCustomW = customCount > 0 ? Math.min(customCount * 8, 20) : 0;
     const perCustomW = customCount > 0 ? totalCustomW / customCount : 0;
 
-    const used = idxW + qtyW + rateW + gstW + totalW + dateW + hsnW + unitW + discW + totalCustomW;
+    const used = idxW + qtyW + rateW + totalW + dateW + hsnW + unitW + discW + totalCustomW;
     const descW = Math.max(100 - used, 20.0);
 
     return {
@@ -1631,7 +1633,6 @@ export default function BillingInvoiceReceiptPage() {
       qty: `${qtyW}%`,
       rate: `${rateW}%`,
       disc: `${discW}%`,
-      gst: `${gstW}%`,
       total: `${totalW}%`,
     };
   }, [customFields, activeCustomColumns]);
@@ -1731,7 +1732,7 @@ export default function BillingInvoiceReceiptPage() {
         <div className="billing-dash-header">
           <div className="billing-title-box">
             <h1>
-              <HiOutlineDocumentText size={30} color="#1e40af" />
+              <HiOutlineDocumentText size={25} color="#1e40af" />
               Invoice & Receipt Executive Hub
             </h1>
             <p>
@@ -1756,6 +1757,21 @@ export default function BillingInvoiceReceiptPage() {
             >
               <HiOutlineReceiptPercent size={16} />
               + Create Payment Receipt
+            </button>
+
+            <button
+              type="button"
+              className="btn-billing-action"
+              onClick={() => navigate("/Admin/TransactionHistory")}
+              style={{
+                background: "#eef2ff",
+                color: "#3730a3",
+                border: "1px solid #c7d2fe",
+              }}
+              title="View client-wise chronological transaction ledger with date filtering, PDF download, and sharing"
+            >
+              <HiOutlineClock size={16} />
+              View Transaction History
             </button>
 
             <button
@@ -2842,7 +2858,7 @@ export default function BillingInvoiceReceiptPage() {
               onClick={() => handleSwitchMode("INVOICE")}
             >
               <HiOutlineDocumentText size={18} />
-              Tax Invoice (Vertical)
+              Tax Invoice 
             </button>
             <button
               type="button"
@@ -2850,7 +2866,7 @@ export default function BillingInvoiceReceiptPage() {
               onClick={() => handleSwitchMode("RECEIPT")}
             >
               <HiOutlineReceiptPercent size={18} />
-              Payment Receipt (Horizontal)
+              Payment Receipt
             </button>
           </div>
         </div>
@@ -2964,7 +2980,7 @@ export default function BillingInvoiceReceiptPage() {
                 <HiOutlineIdentification size={20} color={accentColor} />
                 {mode === "INVOICE" ? "1. Invoice Parameters & Client" : "1. Receipt Parameters & Client"}
               </h3>
-              <span className="billing-card-sub">Unique Serial & Registered Client Autofill</span>
+             
             </div>
 
             <div className="billing-form-grid">
@@ -3046,9 +3062,7 @@ export default function BillingInvoiceReceiptPage() {
 
                 <div className="billing-client-search-container" ref={clientDropdownRef}>
                   <div className="billing-client-search-input-wrap">
-                    <span className="billing-client-search-icon">
-                      <HiOutlineMagnifyingGlass size={18} />
-                    </span>
+                   
                     <input
                       ref={clientInputRef}
                       type="text"
@@ -4013,7 +4027,6 @@ export default function BillingInvoiceReceiptPage() {
                     {mode === "INVOICE" && customFields.showDiscount && (
                       <th style={{ width: "70px" }}>Disc%</th>
                     )}
-                    <th style={{ width: "75px" }}>GST%</th>
                     <th style={{ width: "110px", textAlign: "right" }}>Total (₹)</th>
                     <th style={{ width: "40px" }}></th>
                   </tr>
@@ -4126,20 +4139,6 @@ export default function BillingInvoiceReceiptPage() {
                         </td>
                       )}
 
-                      <td>
-                        <select
-                          value={item.gstPercent}
-                          onChange={(e) => handleUpdateItem(item.id, "gstPercent", Number(e.target.value))}
-                          className="item-cell-input"
-                        >
-                          <option value={0}>0%</option>
-                          <option value={5}>5%</option>
-                          <option value={12}>12%</option>
-                          <option value={18}>18%</option>
-                          <option value={28}>28%</option>
-                        </select>
-                      </td>
-
                       <td style={{ textAlign: "right", fontWeight: "700" }}>
                         ₹{item.total.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                       </td>
@@ -4161,8 +4160,6 @@ export default function BillingInvoiceReceiptPage() {
             </div>
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "24px", fontSize: "13px", color: "#475569" }}>
-              <div>Subtotal: <strong>₹{subtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong></div>
-              <div>GST: <strong>₹{totalGst.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong></div>
               <div>Current Bill: <strong style={{ color: "#0f172a" }}>₹{currentInvoiceTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong></div>
             </div>
           </div>
@@ -4889,7 +4886,6 @@ export default function BillingInvoiceReceiptPage() {
                     <col style={{ width: colWidths.qty }} />
                     <col style={{ width: colWidths.rate }} />
                     {customFields.showDiscount && <col style={{ width: colWidths.disc }} />}
-                    <col style={{ width: colWidths.gst }} />
                     <col style={{ width: colWidths.total }} />
                   </colgroup>
                   <thead>
@@ -4907,7 +4903,6 @@ export default function BillingInvoiceReceiptPage() {
                       <th style={{ width: colWidths.qty, textAlign: "center" }}>Qty</th>
                       <th style={{ width: colWidths.rate, textAlign: "right" }}>Rate (₹)</th>
                       {customFields.showDiscount && <th style={{ width: colWidths.disc, textAlign: "center" }}>Disc%</th>}
-                      <th style={{ width: colWidths.gst, textAlign: "center" }}>GST%</th>
                       <th style={{ width: colWidths.total, textAlign: "right" }}>Total (₹)</th>
                     </tr>
                   </thead>
@@ -4925,7 +4920,7 @@ export default function BillingInvoiceReceiptPage() {
                         {customFields.showUnit && <td style={{ textAlign: "left" }}>{it.unit}</td>}
 
                         {activeCustomColumns.map((col) => (
-                          <td key={col.id} style={{ textAlign: "left", fontWeight: "600", color: "#1e40af" }}>
+                          <td key={col.id} style={{ textAlign: "left", fontWeight: "600", color: themePalette.dark }}>
                             {it.customValues?.[col.id] || "—"}
                           </td>
                         ))}
@@ -4935,7 +4930,6 @@ export default function BillingInvoiceReceiptPage() {
                         {customFields.showDiscount && (
                           <td style={{ textAlign: "center" }}>{it.discountPercent}%</td>
                         )}
-                        <td style={{ textAlign: "center" }}>{it.gstPercent}%</td>
                         <td style={{ textAlign: "right", fontWeight: "700" }}>
                           ₹{it.total.toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                         </td>
@@ -4961,22 +4955,6 @@ export default function BillingInvoiceReceiptPage() {
                   <div className="doc-calc-table-wrap">
                     <table className="doc-calc-table">
                       <tbody>
-                        <tr>
-                          <td>Subtotal (Taxable Value):</td>
-                          <td className="val-col">₹ {subtotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-                        </tr>
-                        {customFields.showTaxBreakup && (
-                          <>
-                            <tr>
-                              <td>CGST (9%):</td>
-                              <td className="val-col">₹ {(totalGst / 2).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-                            </tr>
-                            <tr>
-                              <td>SGST (9%):</td>
-                              <td className="val-col">₹ {(totalGst / 2).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
-                            </tr>
-                          </>
-                        )}
                         <tr>
                           <td>Current Invoice Amount:</td>
                           <td className="val-col">₹ {currentInvoiceTotal.toLocaleString("en-IN", { minimumFractionDigits: 2 })}</td>
@@ -5047,14 +5025,14 @@ export default function BillingInvoiceReceiptPage() {
                 </div>
 
                 {customFields.showAmountInWords && (
-                  <div className="doc-amount-words" style={{ borderLeftColor: accentColor }}>
+                  <div className="doc-amount-words" style={{ borderLeftColor: accentColor, background: themePalette.softBg }}>
                     <strong>Amount in Words: </strong> {amountInWords}
                   </div>
                 )}
 
                 <div className="doc-payment-status">
                   <div style={{ fontSize: "12px", lineHeight: "1.6" }}>
-                    Payment Mode: <strong style={{ color: "#1e40af" }}>{paymentMode}</strong>{" "}
+                    Payment Mode: <strong style={{ color: accentColor }}>{paymentMode}</strong>{" "}
                     {renderPaymentPreviewSummary()}
                   </div>
                   <div>
@@ -5088,7 +5066,7 @@ export default function BillingInvoiceReceiptPage() {
 
                   <div style={{ display: "flex", alignItems: "flex-end", gap: "24px" }}>
                     {brandingSettings.showSeal && (
-                      <div className="doc-seal-box" title="Official Office Seal">
+                      <div className="doc-seal-box" title="Official Office Seal" style={{ borderColor: accentColor, color: accentColor, background: themePalette.softBg }}>
                         {brandingSettings.sealType === "custom" && brandingSettings.sealImage ? (
                           <img
                             src={brandingSettings.sealImage}
@@ -5097,28 +5075,28 @@ export default function BillingInvoiceReceiptPage() {
                           />
                         ) : (
                           <svg viewBox="0 0 100 100" className="doc-svg-seal">
-                            <circle cx="50" cy="50" r="46" stroke="#059669" strokeWidth="2.5" fill="none" strokeDasharray="3 2" />
-                            <circle cx="50" cy="50" r="41" stroke="#059669" strokeWidth="1.5" fill="none" />
-                            <circle cx="50" cy="50" r="28" stroke="#059669" strokeWidth="1" fill="none" />
+                            <circle cx="50" cy="50" r="46" stroke={accentColor} strokeWidth="2.5" fill="none" strokeDasharray="3 2" />
+                            <circle cx="50" cy="50" r="41" stroke={accentColor} strokeWidth="1.5" fill="none" />
+                            <circle cx="50" cy="50" r="28" stroke={accentColor} strokeWidth="1" fill="none" />
                             <path id="curve-top-inv" d="M 16 50 A 34 34 0 0 1 84 50" fill="none" />
                             <path id="curve-bot-inv" d="M 84 50 A 34 34 0 0 1 16 50" fill="none" />
-                            <text fontSize="7" fontWeight="900" fill="#059669" letterSpacing="0.8">
+                            <text fontSize="7" fontWeight="900" fill={accentColor} letterSpacing="0.8">
                               <textPath href="#curve-top-inv" startOffset="50%" textAnchor="middle">
                                 {firm.name || "Sri Kathiravan & Co."}
                               </textPath>
                             </text>
-                            <text fontSize="5.5" fontWeight="700" fill="#059669" letterSpacing="0.6">
+                            <text fontSize="5.5" fontWeight="700" fill={accentColor} letterSpacing="0.6">
                               <textPath href="#curve-bot-inv" startOffset="50%" textAnchor="middle">
                                 TAX & AUDIT CONSULTANTS
                               </textPath>
                             </text>
-                            <text x="50" y="47" fontSize="5.5" fontWeight="900" textAnchor="middle" fill="#059669">
+                            <text x="50" y="47" fontSize="5.5" fontWeight="900" textAnchor="middle" fill={accentColor}>
                               OFFICIAL
                             </text>
-                            <text x="50" y="55" fontSize="6.5" fontWeight="900" textAnchor="middle" fill="#059669">
+                            <text x="50" y="55" fontSize="6.5" fontWeight="900" textAnchor="middle" fill={accentColor}>
                               ★ SEAL ★
                             </text>
-                            <text x="50" y="63" fontSize="5" fontWeight="700" textAnchor="middle" fill="#059669">
+                            <text x="50" y="63" fontSize="5" fontWeight="700" textAnchor="middle" fill={accentColor}>
                               SALEM
                             </text>
                           </svg>
@@ -5135,12 +5113,12 @@ export default function BillingInvoiceReceiptPage() {
                             className="doc-sign-img"
                           />
                         ) : (
-                          <div className="doc-digital-sign">
+                          <div className="doc-digital-sign" style={{ color: themePalette.dark }}>
                             {brandingSettings.signatoryName || "Kathiravan & Co."}
                           </div>
                         )}
-                        <div className="doc-sign-line" />
-                        <span style={{ fontWeight: "700" }}>FOR {firm.name}</span>
+                        <div className="doc-sign-line" style={{ borderBottomColor: accentColor }} />
+                        <span style={{ fontWeight: "700", color: themePalette.dark }}>FOR {firm.name}</span>
                         <small>{brandingSettings.signatoryName} • {brandingSettings.signatoryDesignation}</small>
                       </div>
                     )}
@@ -5149,10 +5127,10 @@ export default function BillingInvoiceReceiptPage() {
               </div>
             ) : (
               /* PAYMENT RECEIPT LAYOUT: HORIZONTAL LANDSCAPE VOUCHER */
-              <div className="doc-paper-receipt">
-                <div className="doc-receipt-header">
+              <div className="doc-paper-receipt" style={{ borderColor: accentColor, outlineColor: themePalette.borderTint }}>
+                <div className="doc-receipt-header" style={{ borderBottomColor: accentColor }}>
                   <div>
-                    <h2 style={{ margin: "0 0 2px 0", fontSize: "20px", fontWeight: "900", color: "#065f46" }}>
+                    <h2 style={{ margin: "0 0 2px 0", fontSize: "20px", fontWeight: "900", color: themePalette.dark }}>
                       {firm.name}
                     </h2>
                     <p style={{ margin: 0, fontSize: "11px", color: "#475569" }}>
@@ -5160,12 +5138,12 @@ export default function BillingInvoiceReceiptPage() {
                     </p>
                   </div>
 
-                  <div className="doc-receipt-badge">
+                  <div className="doc-receipt-badge" style={{ background: accentColor, boxShadow: themePalette.shadow }}>
                     OFFICIAL PAYMENT RECEIPT
                   </div>
 
                   <div className="doc-receipt-meta">
-                    <div>Receipt No: <strong style={{ color: "#065f46" }}>{receiptNumber}</strong></div>
+                    <div>Receipt No: <strong style={{ color: themePalette.dark }}>{receiptNumber}</strong></div>
                     <div>Date: <strong>{docDate}</strong></div>
                     {receiptFields.showTime && <div>Time: <strong>{docTime}</strong></div>}
                   </div>
@@ -5174,7 +5152,7 @@ export default function BillingInvoiceReceiptPage() {
                 <div className="doc-receipt-body">
                   <div className="doc-receipt-line">
                     Received with thanks from:
-                    <span className="doc-receipt-fill" style={{ fontSize: "15px" }}>
+                    <span className="doc-receipt-fill" style={{ fontSize: "15px", borderBottomColor: accentColor }}>
                       {client.name || "Client Legal Name"}
                     </span>
                     {client.mobile && <span>(Mobile: <strong>{client.mobile}</strong>)</span>}
@@ -5182,26 +5160,26 @@ export default function BillingInvoiceReceiptPage() {
 
                   <div className="doc-receipt-line">
                     The sum of Rupees:
-                    <span className="doc-receipt-fill" style={{ flex: 1, color: "#065f46" }}>
+                    <span className="doc-receipt-fill" style={{ flex: 1, color: themePalette.dark, borderBottomColor: accentColor }}>
                       {amountInWords}
                     </span>
                   </div>
 
                   <div className="doc-receipt-line">
                     Being payment towards / on account of:
-                    <span className="doc-receipt-fill" style={{ flex: 1 }}>
+                    <span className="doc-receipt-fill" style={{ flex: 1, borderBottomColor: accentColor }}>
                       {receiptTowards}
                     </span>
                   </div>
 
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", margin: "14px 0", gap: "14px" }}>
-                    <div className="doc-receipt-amount-card">
-                      <span style={{ fontSize: "14px", fontWeight: "700", color: "#047857" }}>AMOUNT RECEIVED:</span>
-                      <strong>₹ {Number(amountPaid).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong>
+                    <div className="doc-receipt-amount-card" style={{ background: themePalette.softBg, borderColor: accentColor }}>
+                      <span style={{ fontSize: "14px", fontWeight: "700", color: accentColor }}>AMOUNT RECEIVED:</span>
+                      <strong style={{ color: themePalette.dark }}>₹ {Number(amountPaid).toLocaleString("en-IN", { minimumFractionDigits: 2 })}</strong>
                     </div>
 
                     <div style={{ fontSize: "12.5px", background: "#f8fafc", padding: "8px 16px", borderRadius: "8px", border: "1px solid #e2e8f0" }}>
-                      Payment Mode: <strong style={{ color: "#065f46" }}>{paymentMode}</strong>{" "}
+                      Payment Mode: <strong style={{ color: themePalette.dark }}>{paymentMode}</strong>{" "}
                       {renderPaymentPreviewSummary()}
                       <span> • Date: <strong>{paymentDate}</strong></span>
                     </div>
@@ -5223,58 +5201,58 @@ export default function BillingInvoiceReceiptPage() {
                     </colgroup>
                     <thead>
                       <tr>
-                        {receiptFields.showDate && <th style={{ width: receiptColWidths.date, textAlign: "left" }}>Date</th>}
-                        {receiptFields.showTime && <th style={{ width: receiptColWidths.time, textAlign: "left" }}>Time</th>}
-                        <th style={{ width: receiptColWidths.desc, textAlign: "left" }}>Service / Product Detail</th>
-                        {receiptFields.showUnit && <th style={{ width: receiptColWidths.unit, textAlign: "left" }}>Unit</th>}
+                        {receiptFields.showDate && <th style={{ width: receiptColWidths.date, textAlign: "left", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>Date</th>}
+                        {receiptFields.showTime && <th style={{ width: receiptColWidths.time, textAlign: "left", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>Time</th>}
+                        <th style={{ width: receiptColWidths.desc, textAlign: "left", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>Service / Product Detail</th>
+                        {receiptFields.showUnit && <th style={{ width: receiptColWidths.unit, textAlign: "left", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>Unit</th>}
 
                         {activeCustomColumns.map((col) => (
-                          <th key={col.id} style={{ width: receiptColWidths.custom, textAlign: "left", color: "#065f46" }}>{col.name}</th>
+                          <th key={col.id} style={{ width: receiptColWidths.custom, textAlign: "left", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>{col.name}</th>
                         ))}
 
                         {receiptFields.showQtyRate && (
-                          <th style={{ width: receiptColWidths.rate, textAlign: "right" }}>Charge</th>
+                          <th style={{ width: receiptColWidths.rate, textAlign: "right", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>Charge</th>
                         )}
                         {receiptFields.showPrevDue && (
-                          <th style={{ width: receiptColWidths.prev, textAlign: "right" }}>Prev Due</th>
+                          <th style={{ width: receiptColWidths.prev, textAlign: "right", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>Prev Due</th>
                         )}
-                        <th style={{ width: receiptColWidths.amt, textAlign: "right" }}>Amount Received</th>
+                        <th style={{ width: receiptColWidths.amt, textAlign: "right", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>Amount Received</th>
                         {receiptFields.showRemaining && (
-                          <th style={{ width: receiptColWidths.rem, textAlign: "right" }}>Remaining Due</th>
+                          <th style={{ width: receiptColWidths.rem, textAlign: "right", background: themePalette.softBg, color: themePalette.dark, borderColor: themePalette.borderTint }}>Remaining Due</th>
                         )}
                       </tr>
                     </thead>
                     <tbody>
                       {items.map((it) => (
                         <tr key={it.id}>
-                          {receiptFields.showDate && <td>{it.date || docDate}</td>}
-                          {receiptFields.showTime && <td>{it.time || docTime}</td>}
-                          <td>
+                          {receiptFields.showDate && <td style={{ borderColor: themePalette.rowTint }}>{it.date || docDate}</td>}
+                          {receiptFields.showTime && <td style={{ borderColor: themePalette.rowTint }}>{it.time || docTime}</td>}
+                          <td style={{ borderColor: themePalette.rowTint }}>
                             <strong>{it.description || receiptTowards}</strong>
                           </td>
-                          {receiptFields.showUnit && <td>{it.unit || "Service"}</td>}
+                          {receiptFields.showUnit && <td style={{ borderColor: themePalette.rowTint }}>{it.unit || "Service"}</td>}
 
                           {activeCustomColumns.map((col) => (
-                            <td key={col.id} style={{ fontWeight: "600", color: "#047857" }}>
+                            <td key={col.id} style={{ fontWeight: "600", color: accentColor, borderColor: themePalette.rowTint }}>
                               {it.customValues?.[col.id] || "—"}
                             </td>
                           ))}
 
                           {receiptFields.showQtyRate && (
-                            <td style={{ textAlign: "right", fontWeight: "700" }}>
+                            <td style={{ textAlign: "right", fontWeight: "700", borderColor: themePalette.rowTint }}>
                               ₹{Number(it.rate * it.quantity).toLocaleString("en-IN")}
                             </td>
                           )}
                           {receiptFields.showPrevDue && (
-                            <td style={{ textAlign: "right", color: "#b91c1c" }}>
+                            <td style={{ textAlign: "right", color: "#b91c1c", borderColor: themePalette.rowTint }}>
                               ₹{Number(totalOutstanding).toLocaleString("en-IN")}
                             </td>
                           )}
-                          <td style={{ textAlign: "right", color: "#047857", fontWeight: "700" }}>
+                          <td style={{ textAlign: "right", color: accentColor, fontWeight: "700", borderColor: themePalette.rowTint }}>
                             ₹{Number(amountPaid).toLocaleString("en-IN")}
                           </td>
                           {receiptFields.showRemaining && (
-                            <td style={{ textAlign: "right", fontWeight: "800", color: remainingBalance <= 0 ? "#15803d" : "#b91c1c" }}>
+                            <td style={{ textAlign: "right", fontWeight: "800", borderColor: themePalette.rowTint, color: remainingBalance <= 0 ? "#15803d" : "#b91c1c" }}>
                               ₹{remainingBalance.toLocaleString("en-IN")}
                             </td>
                           )}
@@ -5292,7 +5270,7 @@ export default function BillingInvoiceReceiptPage() {
 
                   <div style={{ display: "flex", alignItems: "flex-end", gap: "24px" }}>
                     {brandingSettings.showSeal && (
-                      <div className="doc-seal-box" title="Official Office Seal">
+                      <div className="doc-seal-box" title="Official Office Seal" style={{ borderColor: accentColor, color: accentColor, background: themePalette.softBg }}>
                         {brandingSettings.sealType === "custom" && brandingSettings.sealImage ? (
                           <img
                             src={brandingSettings.sealImage}
@@ -5301,28 +5279,28 @@ export default function BillingInvoiceReceiptPage() {
                           />
                         ) : (
                           <svg viewBox="0 0 100 100" className="doc-svg-seal">
-                            <circle cx="50" cy="50" r="46" stroke="#059669" strokeWidth="2.5" fill="none" strokeDasharray="3 2" />
-                            <circle cx="50" cy="50" r="41" stroke="#059669" strokeWidth="1.5" fill="none" />
-                            <circle cx="50" cy="50" r="28" stroke="#059669" strokeWidth="1" fill="none" />
+                            <circle cx="50" cy="50" r="46" stroke={accentColor} strokeWidth="2.5" fill="none" strokeDasharray="3 2" />
+                            <circle cx="50" cy="50" r="41" stroke={accentColor} strokeWidth="1.5" fill="none" />
+                            <circle cx="50" cy="50" r="28" stroke={accentColor} strokeWidth="1" fill="none" />
                             <path id="curve-top-rcp" d="M 16 50 A 34 34 0 0 1 84 50" fill="none" />
                             <path id="curve-bot-rcp" d="M 84 50 A 34 34 0 0 1 16 50" fill="none" />
-                            <text fontSize="7" fontWeight="900" fill="#059669" letterSpacing="0.8">
+                            <text fontSize="7" fontWeight="900" fill={accentColor} letterSpacing="0.8">
                               <textPath href="#curve-top-rcp" startOffset="50%" textAnchor="middle">
                                 {firm.name || "Sri Kathiravan & Co."}
                               </textPath>
                             </text>
-                            <text fontSize="5.5" fontWeight="700" fill="#059669" letterSpacing="0.6">
+                            <text fontSize="5.5" fontWeight="700" fill={accentColor} letterSpacing="0.6">
                               <textPath href="#curve-bot-rcp" startOffset="50%" textAnchor="middle">
                                 TAX & AUDIT CONSULTANTS
                               </textPath>
                             </text>
-                            <text x="50" y="47" fontSize="5.5" fontWeight="900" textAnchor="middle" fill="#059669">
+                            <text x="50" y="47" fontSize="5.5" fontWeight="900" textAnchor="middle" fill={accentColor}>
                               OFFICIAL
                             </text>
-                            <text x="50" y="55" fontSize="6.5" fontWeight="900" textAnchor="middle" fill="#059669">
+                            <text x="50" y="55" fontSize="6.5" fontWeight="900" textAnchor="middle" fill={accentColor}>
                               ★ SEAL ★
                             </text>
-                            <text x="50" y="63" fontSize="5" fontWeight="700" textAnchor="middle" fill="#059669">
+                            <text x="50" y="63" fontSize="5" fontWeight="700" textAnchor="middle" fill={accentColor}>
                               SALEM
                             </text>
                           </svg>
@@ -5339,12 +5317,12 @@ export default function BillingInvoiceReceiptPage() {
                             className="doc-sign-img"
                           />
                         ) : (
-                          <div className="doc-digital-sign" style={{ color: "#065f46" }}>
+                          <div className="doc-digital-sign" style={{ color: themePalette.dark }}>
                             {brandingSettings.signatoryName || "Kathiravan & Co."}
                           </div>
                         )}
-                        <div className="doc-sign-line" />
-                        <span style={{ color: "#065f46", fontWeight: "700" }}>FOR {firm.name}</span>
+                        <div className="doc-sign-line" style={{ borderBottomColor: accentColor }} />
+                        <span style={{ color: themePalette.dark, fontWeight: "700" }}>FOR {firm.name}</span>
                         <small>{brandingSettings.signatoryName} • {brandingSettings.signatoryDesignation}</small>
                       </div>
                     )}

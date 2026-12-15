@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Kathiravan &amp; Co. | Executive Monolith — Sample Layout 06</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --black: #09090b;
+      --charcoal: #141418;
+      --white: #ffffff;
+      --off: #f4f4f5;
+      --cobalt: #2563eb;
+      --amber: #f59e0b;
+      --muted: #71717a;
+      --border: #e4e4e7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; color: var(--black); background: var(--white); line-height: 1.6; overflow-x: hidden; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(9, 9, 11, 0.96); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .nav {
+      max-width: 1280px; margin: 0 auto; padding: 14px 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { color: #fff; text-decoration: none; display: flex; align-items: center; gap: 12px; }
+    .brand-dot { width: 12px; height: 12px; background: var(--amber); border-radius: 2px; transform: rotate(45deg); }
+    .brand strong { font-family: 'Syne', sans-serif; font-size: 18px; letter-spacing: -0.3px; }
+    nav { display: flex; gap: 28px; }
+    nav a { color: #a1a1aa; text-decoration: none; font-size: 13px; font-weight: 600; transition: color 0.2s; }
+    nav a:hover { color: #fff; }
+    .btn-white {
+      background: #fff; color: #09090b; border: none; padding: 9px 18px;
+      font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-white:hover { background: var(--amber); color: #09090b; }
+    .btn-dark-pill {
+      background: rgba(255,255,255,0.08); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+      padding: 8px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+    }
+
+    /* Full-Bleed Architectural Hero */
+    .hero-mono {
+      background: var(--black); color: #fff; padding: 84px 28px 72px; position: relative; overflow: hidden;
+    }
+    .hero-mono::after {
+      content: "AUDIT • TAX • LITIGATION";
+      position: absolute; right: -40px; bottom: 20px;
+      font-family: 'Syne', sans-serif; font-size: clamp(54px, 9vw, 130px); font-weight: 800;
+      color: rgba(255, 255, 255, 0.03); pointer-events: none; white-space: nowrap;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; position: relative; z-index: 1; }
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 48px; align-items: end; }
+    .eyebrow { color: var(--amber); font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 16px; display: block; }
+    .hero-mono h1 {
+      font-family: 'Syne', sans-serif; font-size: clamp(36px, 5vw, 62px); line-height: 1.05;
+      margin-bottom: 18px; animation: clipReveal 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes clipReveal {
+      from { clip-path: inset(0 0 100% 0); transform: translateY(20px); opacity: 0; }
+      to { clip-path: inset(0 0 0 0); transform: translateY(0); opacity: 1; }
+    }
+    .hero-mono p { color: #a1a1aa; font-size: 16px; max-width: 600px; margin-bottom: 28px; }
+    .hero-stats-col {
+      border-left: 1px solid rgba(255,255,255,0.16); padding-left: 32px;
+      display: grid; gap: 20px;
+    }
+    .h-stat strong { font-family: 'Syne', sans-serif; font-size: 36px; display: block; color: #fff; }
+    .h-stat span { font-size: 12.5px; color: #a1a1aa; }
+
+    /* 3 Executive Briefing Cards */
+    .briefings { padding: 72px 28px; background: var(--off); }
+    .sec-title { font-family: 'Syne', sans-serif; font-size: clamp(26px, 3.2vw, 40px); margin-bottom: 10px; }
+    .brief-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 28px; }
+    .brief-card {
+      background: #fff; border: 1px solid var(--border); padding: 30px;
+      transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+    }
+    .brief-card:hover { transform: translateY(-6px); border-color: var(--black); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
+    .brief-num { font-size: 12px; font-weight: 800; color: var(--cobalt); letter-spacing: 1px; }
+    .brief-card h3 { font-family: 'Syne', sans-serif; font-size: 21px; margin: 10px 0; }
+    .brief-card p { font-size: 14px; color: var(--muted); }
+
+    /* Interactive 60/40 Statutory Scope Explorer */
+    .explorer-sec { padding: 76px 28px; }
+    .explorer-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 32px; margin-top: 28px; }
+    .scope-btn {
+      width: 100%; text-align: left; padding: 20px 22px; background: #fff;
+      border: 1px solid var(--border); border-left: 4px solid transparent;
+      margin-bottom: 10px; cursor: pointer; transition: all 0.2s;
+    }
+    .scope-btn.active { background: var(--black); color: #fff; border-left-color: var(--amber); }
+    .scope-btn small { display: block; opacity: 0.7; font-size: 12px; margin-top: 4px; }
+    .scope-btn strong { font-family: 'Syne', sans-serif; font-size: 17px; }
+    .scope-detail {
+      background: var(--off); border: 1px solid var(--border); padding: 36px;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .scope-detail ul { list-style: none; margin: 18px 0 24px; display: grid; gap: 10px; }
+    .scope-detail li { padding: 10px 14px; background: #fff; border-left: 3px solid var(--cobalt); font-size: 14px; font-weight: 500; }
+
+    /* Minimalist 10-Service Table */
+    .service-table-sec { padding: 72px 28px; background: var(--black); color: #fff; }
+    .srv-rows { margin-top: 28px; border-top: 1px solid rgba(255,255,255,0.14); }
+    .srv-row {
+      display: grid; grid-template-columns: 80px 1.2fr 2fr auto; gap: 16px; align-items: center;
+      padding: 18px 10px; border-bottom: 1px solid rgba(255,255,255,0.12);
+      transition: background 0.2s, padding-left 0.2s;
+    }
+    .srv-row:hover { background: rgba(255,255,255,0.05); padding-left: 18px; }
+    .srv-row span { color: var(--amber); font-family: 'Syne', sans-serif; font-weight: 700; }
+    .srv-row p { color: #a1a1aa; font-size: 13.5px; }
+
+    /* Process + Office */
+    .office-sec { padding: 72px 28px; }
+    .office-split { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .office-box { border: 1px solid var(--border); padding: 34px; }
+
+    footer { border-top: 1px solid var(--border); padding: 26px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 900px) {
+      .hero-grid, .brief-grid, .explorer-grid, .office-split { grid-template-columns: 1fr; }
+      .hero-stats-col { border-left: none; padding-left: 0; border-top: 1px solid rgba(255,255,255,0.15); padding-top: 24px; grid-template-columns: repeat(2,1fr); }
+      .srv-row { grid-template-columns: 1fr; gap: 6px; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="#" class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <strong>Sri Kathiravan &amp; Co.</strong>
+          <div style="font-size:10.5px;color:#a1a1aa;letter-spacing:1.2px;text-transform:uppercase;">Audit • Tax • Litigation</div>
+        </div>
+      </a>
+      <nav>
+        <a href="#briefings">Audit Briefings</a>
+        <a href="#explorer">Practice Scope</a>
+        <a href="#services">Services</a>
+        <a href="#office">Office</a>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-dark-pill" onclick="toggleLang()" id="langB">தமிழ்</button>
+        <button class="btn-white" onclick="window.open('https://wa.me/918807836326','_blank')">Book Consultation</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-mono">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">Chartered Tax Advisory &amp; Assurance</span>
+        <h1 id="h1Text">Decisive Audit Clarity. Uncompromising Statutory Defense.</h1>
+        <p id="pText">“சரியான ஆலோசனை இன்று... பாதுகாப்பான வணிகம் நாளை.” Comprehensive representation for Statutory &amp; Tax Audits u/s 44AB, GSTR-9C Reconciliations, Show Cause Notices, and APL-01 Appellate Litigation.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-white" onclick="window.open('https://wa.me/918807836326','_blank')">Submit Notice / Audit Inquiry</button>
+          <button class="btn-dark-pill" onclick="document.getElementById('explorer').scrollIntoView()">Explore Statutory Scope ↓</button>
+        </div>
+      </div>
+      <div class="hero-stats-col">
+        <div class="h-stat"><strong>10+</strong><span>Years Statutory &amp; Audit Experience</span></div>
+        <div class="h-stat"><strong>500+</strong><span>Businesses &amp; Audits Served</span></div>
+        <div class="h-stat"><strong>100%</strong><span>Bare-Act &amp; High Court Backed</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="briefings" class="briefings">
+    <div class="wrap">
+      <h2 class="sec-title">Executive Audit &amp; Litigation Briefings</h2>
+      <div class="brief-grid">
+        <div class="brief-card">
+          <span class="brief-num">01 / ASSURANCE</span>
+          <h3>Statutory &amp; Sec 44AB Tax Audits</h3>
+          <p>Rigorous verification of financial books, Form 3CD disclosures, TDS compliance, and inventory controls for MSMEs and corporate entities.</p>
+        </div>
+        <div class="brief-card">
+          <span class="brief-num">02 / GST RECONCILIATION</span>
+          <h3>GSTR-9 &amp; GSTR-9C Audit Desk</h3>
+          <p>Line-by-line matching of GSTR-1, GSTR-3B, GSTR-2B ITC registers, e-way bills, and audited financials to eliminate departmental mismatch notices.</p>
+        </div>
+        <div class="brief-card">
+          <span class="brief-num">03 / APPELLATE DEFENSE</span>
+          <h3>SCN Replies &amp; APL-01 Appeals</h3>
+          <p>No copy-paste templates. Every SCN reply and first appeal is built on exact CGST sections, CBIC circulars, and judicial precedents.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="explorer" class="explorer-sec">
+    <div class="wrap">
+      <h2 class="sec-title">Interactive Statutory Scope Explorer</h2>
+      <div class="explorer-grid">
+        <div>
+          <button class="scope-btn active" onclick="loadScope('TAX_AUDIT', this)"><strong>Income Tax Audit (Sec 44AB)</strong><small>Form 3CA / 3CB / 3CD &amp; Ledger Scrutiny</small></button>
+          <button class="scope-btn" onclick="loadScope('GST_AUDIT', this)"><strong>GST Annual Audit (GSTR-9 / 9C)</strong><small>Turnover &amp; GSTR-2B ITC Reconciliation</small></button>
+          <button class="scope-btn" onclick="loadScope('SCN_DEFENSE', this)"><strong>GST Notice Reply (Sec 73 / 74)</strong><small>ASMT-10, DRC-01 &amp; Personal Hearing</small></button>
+          <button class="scope-btn" onclick="loadScope('APL_APPEAL', this)"><strong>First Appeal Filing (APL-01)</strong><small>Sec 107(6) Pre-Deposit &amp; Grounds</small></button>
+        </div>
+        <div class="scope-detail" id="scopePanel">
+          <div>
+            <span style="font-size:12px;font-weight:800;color:var(--cobalt);letter-spacing:1px;">SCOPE DELIVERABLES</span>
+            <h3 style="font-family:'Syne',sans-serif;font-size:26px;margin:8px 0;">Income Tax Audit u/s 44AB</h3>
+            <p style="color:var(--muted);font-size:14.5px;">Complete financial statement audit and statutory reporting ensuring zero disallowance surprises.</p>
+            <ul>
+              <li>Clause-by-clause Form 3CD verification &amp; certification</li>
+              <li>Section 40(a)(ia) TDS &amp; MSME 43B(h) compliance review</li>
+              <li>Cash, bank, loan &amp; GST input ledger tie-outs</li>
+            </ul>
+          </div>
+          <button class="btn-white" style="background:var(--black);color:#fff;align-self:flex-start;" onclick="window.open('https://wa.me/918807836326','_blank')">Request This Audit Scope →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" class="service-table-sec">
+    <div class="wrap">
+      <h2 class="sec-title" style="color:#fff;">Complete Practice Directory (10 Services)</h2>
+      <div class="srv-rows">
+        <div class="srv-row"><span>01</span><strong>GST Registration</strong><p>Regular, Composition, Casual, Export &amp; ISD registrations handled online.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>02</span><strong>GST Return Filing</strong><p>GSTR-1, 3B, 9, 9C, CMP-08 &amp; ITC-04 periodic filings.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>03</span><strong>GST Notice Reply</strong><p>SCN u/s 73/74, ASMT-10/11, DRC-01 &amp; Rule 86A defense.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>04</span><strong>GST Appeal (APL-01)</strong><p>Appellate grounds, Sec 107(6) pre-deposit &amp; stay petitions.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>05</span><strong>E-Way Bill Issues</strong><p>Sec 129/130 detention, MOV-07 replies &amp; penalty reduction.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>06</span><strong>Income Tax Filing</strong><p>ITR-1 to ITR-7, capital gains &amp; tax optimization.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>07</span><strong>IT Refund &amp; 143(1)</strong><p>Refund tracking, Sec 154 rectification &amp; assessment responses.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>08</span><strong>Banking &amp; CMA Reports</strong><p>CMA data, project reports &amp; working capital loan packs.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>09</span><strong>GST &amp; Statutory Audit</strong><p>Sec 44AB tax audits, GSTR-9C &amp; books-to-returns verification.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+        <div class="srv-row"><span>10</span><strong>Tally &amp; GST Training</strong><p>Internal stock audits, Tally bookkeeping &amp; staff GST training.</p><button class="btn-dark-pill" onclick="window.open('https://wa.me/918807836326','_blank')">Consult</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="office" class="office-sec">
+    <div class="wrap office-split">
+      <div class="office-box">
+        <span class="brief-num">DIRECT ADVISORY DESK</span>
+        <h3 style="font-family:'Syne',sans-serif;font-size:26px;margin:10px 0;">+91 8807836326</h3>
+        <p style="color:var(--muted);margin-bottom:18px;">Email: info@skctaxconsultants.com • Free initial review of any GST notice or audit requirement.</p>
+        <button class="btn-white" style="background:var(--black);color:#fff;" onclick="window.open('https://wa.me/918807836326','_blank')">Message on WhatsApp</button>
+      </div>
+      <div class="office-box">
+        <span class="brief-num">SALEM CORPORATE OFFICE</span>
+        <h3 style="font-family:'Syne',sans-serif;font-size:26px;margin:10px 0;">Vel Murugan — Tax | Audit | Advisory</h3>
+        <p style="color:var(--muted);">Sri Kathiravan &amp; Co., KKP Complex, Salem Main Road, Old Post Office, 2nd Floor, Jalakandapuram - 636501, Salem, Tamil Nadu.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>&copy; 2026 Sri Kathiravan &amp; Co. • Sample Layout 06: Executive Monolith</footer>
+
+  <script>
+    const SCOPES = {
+      TAX_AUDIT: ["Income Tax Audit u/s 44AB", "Complete financial statement audit and statutory reporting ensuring zero disallowance surprises.", ["Clause-by-clause Form 3CD verification & certification", "Section 40(a)(ia) TDS & MSME 43B(h) compliance review", "Cash, bank, loan & GST input ledger tie-outs"]],
+      GST_AUDIT: ["GST Annual Audit (GSTR-9 & 9C)", "Reconciling outward supply, ITC claims, and tax paid across books and GST portal.", ["Outward turnover & tax rate-wise reconciliation", "GSTR-2B vs Purchase Register & ineligible ITC audit", "E-Way Bill & E-Invoice IRN cross-verification"]],
+      SCN_DEFENSE: ["GST Notice Reply (Sec 73 / 74 / ASMT-10)", "Bare-act grounded legal replies countering departmental demands and ITC reversals.", ["Point-by-point factual & statutory rebuttal", "CBIC circular & High Court precedent citations", "DRC-06 submission & Personal Hearing appearance"]],
+      APL_APPEAL: ["First Appellate Filing (APL-01)", "Challenging adverse adjudication orders before the Appellate Authority within Rule 108 limits.", ["Statement of Facts & Legal Grounds of Appeal", "Section 107(6) pre-deposit computation & challan check", "Stay application, rectification & Tribunal preparation"]]
+    };
+    function loadScope(k, btn) {
+      document.querySelectorAll(".scope-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const [h, p, items] = SCOPES[k];
+      document.getElementById("scopePanel").innerHTML = `
+        <div>
+          <span style="font-size:12px;font-weight:800;color:var(--cobalt);letter-spacing:1px;">SCOPE DELIVERABLES</span>
+          <h3 style="font-family:'Syne',sans-serif;font-size:26px;margin:8px 0;">${h}</h3>
+          <p style="color:var(--muted);font-size:14.5px;">${p}</p>
+          <ul>${items.map(i => `<li>${i}</li>`).join("")}</ul>
+        </div>
+        <button class="btn-white" style="background:var(--black);color:#fff;align-self:flex-start;" onclick="window.open('https://wa.me/918807836326','_blank')">Request This Audit Scope →</button>
+      `;
+    }
+    let ta = false;
+    function toggleLang() {
+      ta = !ta;
+      document.getElementById("langB").textContent = ta ? "EN" : "தமிழ்";
+      document.getElementById("h1Text").textContent = ta ? "துல்லியமான தணிக்கைத் தெளிவு. உறுதியான சட்டப் பாதுகாப்பு." : "Decisive Audit Clarity. Uncompromising Statutory Defense.";
+    }
+  </script>
+</body>
+</html>

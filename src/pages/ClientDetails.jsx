@@ -430,7 +430,7 @@ export default function ClientDetails({ isStaff = false }) {
       <div className="client-mgmt-header">
         <div>
           <h1>
-            <HiOutlineUsers color="#4f46e5" size={32} /> Client Management Hub
+            <HiOutlineUsers color="#4f46e5" size={25} /> Client Management Hub
           </h1>
           <p>
             Centralized directory for auditing client profiles, dynamic attributes, tax credentials, and portal accounts.

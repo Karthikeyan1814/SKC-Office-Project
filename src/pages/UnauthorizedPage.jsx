@@ -1,9 +1,10 @@
 import { useNavigate } from "react-router-dom";
 import { HiOutlineShieldExclamation } from "react-icons/hi2";
+import { getAuthRole } from "../utils/tokenHelper";
 
 export default function UnauthorizedPage() {
   const navigate = useNavigate();
-  const role = localStorage.getItem("skc-role");
+  const role = getAuthRole();
 
   const handleRedirect = () => {
     if (role === "ADMIN") navigate("/Admin");

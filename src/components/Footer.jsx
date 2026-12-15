@@ -1,4 +1,7 @@
 import "../styles/Footer.css";
+import { useNavigate } from "react-router-dom";
+import { HashLink } from "react-router-hash-link";
+import { handleConsultationNavigation } from "../utils/bookingHelper";
 import {
   HiOutlinePhone,
   HiOutlineEnvelope,
@@ -9,6 +12,8 @@ import {
 } from "react-icons/hi2";
 
 export default function Footer() {
+  const navigate = useNavigate();
+
   function handleWhatsApp() {
     const message = encodeURIComponent("Hello Sri Kathiravan & Co., I need assistance with my GST Notice / Tax filing.");
     window.open(`https://wa.me/918807836326?text=${message}`, "_blank");
@@ -27,7 +32,7 @@ export default function Footer() {
   };
 
   const handleOpenBooking = () => {
-    window.dispatchEvent(new CustomEvent("open-public-booking"));
+    handleConsultationNavigation(navigate);
   };
 
   return (
@@ -69,12 +74,12 @@ export default function Footer() {
         <div className="footer-col-nav">
           <h3>Practice Services</h3>
           <ul className="footer-nav-list">
-            <li><a href="/#service">GST Notice Reply (SCN / ASMT)</a></li>
-            <li><a href="/#service">GST Appeal Filing (APL-01)</a></li>
-            <li><a href="/#full-service">GST Registration &amp; Amendments</a></li>
-            <li><a href="/#full-service">Periodic &amp; Annual Return Filing</a></li>
-            <li><a href="/#full-service">E-Way Bill Detention (Sec 129/130)</a></li>
-            <li><a href="/#full-service">Income Tax Return &amp; Assessment</a></li>
+            <li><HashLink smooth to="/#service">GST Notice Reply (SCN / ASMT)</HashLink></li>
+            <li><HashLink smooth to="/#service">GST Appeal Filing (APL-01)</HashLink></li>
+            <li><HashLink smooth to="/#full-service">GST Registration &amp; Amendments</HashLink></li>
+            <li><HashLink smooth to="/#full-service">Periodic &amp; Annual Return Filing</HashLink></li>
+            <li><HashLink smooth to="/#full-service">E-Way Bill Detention (Sec 129/130)</HashLink></li>
+            <li><HashLink smooth to="/#full-service">Income Tax Return &amp; Assessment</HashLink></li>
           </ul>
         </div>
 

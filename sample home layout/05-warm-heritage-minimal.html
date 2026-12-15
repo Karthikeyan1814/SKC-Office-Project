@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Kathiravan &amp; Co. | Warm Heritage Minimal — Sample Layout 05</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdfbf7;
+      --plum: #3b0764;
+      --plum-soft: #581c87;
+      --saffron: #ea580c;
+      --saffron-soft: #fff7ed;
+      --ink: #1f162b;
+      --muted: #5c5368;
+      --border: #ebe4d8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.65;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(253, 251, 247, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      max-width: 1180px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--plum); }
+    .logo-seal {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--plum), var(--saffron));
+      color: #fff; font-family: 'Fraunces', serif; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .menu { display: flex; gap: 26px; }
+    .menu a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 13.5px; transition: color 0.2s; }
+    .menu a:hover { color: var(--plum); }
+
+    .btn-plum {
+      background: var(--plum); color: #fff; border: none; border-radius: 999px;
+      padding: 10px 20px; font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+    }
+    .btn-plum:hover { background: var(--plum-soft); transform: translateY(-2px); }
+    .btn-saffron {
+      background: var(--saffron); color: #fff; border: none; border-radius: 999px;
+      padding: 10px 20px; font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-saffron:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(234, 88, 12, 0.3); }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Centered Minimal Heritage Hero */
+    .hero-minimal {
+      padding: 76px 0 64px;
+      text-align: center;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .hero-tag {
+      display: inline-block; padding: 6px 16px; border-radius: 999px;
+      background: var(--saffron-soft); border: 1px solid #fed7aa;
+      color: var(--saffron); font-size: 12px; font-weight: 800; margin-bottom: 18px;
+    }
+    .hero-minimal h1 {
+      font-family: 'Fraunces', serif;
+      font-size: clamp(34px, 5vw, 56px);
+      line-height: 1.12;
+      color: var(--plum);
+      margin-bottom: 16px;
+    }
+    .tamil-banner {
+      display: inline-block;
+      padding: 10px 22px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      color: var(--plum);
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 24px rgba(59, 7, 100, 0.05);
+      animation: floatSoft 4.5s ease-in-out infinite;
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .hero-minimal p { color: var(--muted); font-size: 16.5px; margin-bottom: 28px; }
+
+    .trust-row {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 38px;
+    }
+    .trust-box {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 18px;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .trust-box:hover { transform: translateY(-4px); border-color: var(--saffron); }
+    .trust-box strong { font-family: 'Fraunces', serif; font-size: 28px; color: var(--plum); display: block; }
+    .trust-box span { font-size: 12.5px; color: var(--muted); }
+
+    /* 3-Pillar Interactive Showcase */
+    section { padding: 64px 0; }
+    .sec-center { text-align: center; max-width: 680px; margin: 0 auto 36px; }
+    .sec-center h2 { font-family: 'Fraunces', serif; font-size: clamp(28px, 3.5vw, 40px); color: var(--plum); margin-bottom: 8px; }
+    .sec-center p { color: var(--muted); font-size: 15px; }
+
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .pillar-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 30px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;
+    }
+    .pillar-card:hover, .pillar-card.active {
+      border-color: var(--plum);
+      box-shadow: 0 20px 44px rgba(59, 7, 100, 0.09);
+      transform: translateY(-6px);
+    }
+    .pillar-icon {
+      width: 48px; height: 48px; border-radius: 14px; background: var(--saffron-soft);
+      color: var(--saffron); display: grid; place-items: center; font-size: 22px; margin-bottom: 16px;
+    }
+    .pillar-card h3 { font-family: 'Fraunces', serif; font-size: 22px; color: var(--plum); margin-bottom: 10px; }
+    .pillar-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+    .pillar-card li::before { content: "✓ "; color: var(--saffron); font-weight: 800; }
+
+    /* Interactive Step Deck */
+    .deck { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .deck-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 18px; padding: 24px;
+      transition: all 0.25s; cursor: pointer;
+    }
+    .deck-card.selected, .deck-card:hover {
+      background: var(--plum); color: #fff; border-color: var(--plum); transform: translateY(-5px);
+    }
+    .deck-card.selected p, .deck-card:hover p { color: #e9d5ff; }
+    .deck-num { font-family: 'Fraunces', serif; font-size: 26px; color: var(--saffron); margin-bottom: 8px; }
+
+    /* Clean Service List */
+    .srv-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .srv-row {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .srv-row:hover { border-color: var(--saffron); transform: translateX(4px); }
+    .srv-row h4 { font-size: 16px; color: var(--plum); margin-bottom: 4px; }
+    .srv-row p { font-size: 13px; color: var(--muted); }
+
+    /* Hospitality Contact Section */
+    .visit-card {
+      background: linear-gradient(135deg, var(--plum), #1e1b4b);
+      color: #fff; border-radius: 26px; padding: 44px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 32px; align-items: center;
+    }
+    footer { padding: 30px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s ease, transform 0.6s ease; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 900px) {
+      .pillars, .deck, .srv-list, .visit-card { grid-template-columns: 1fr; }
+      .trust-row { grid-template-columns: repeat(2, 1fr); }
+      .menu { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="#" class="logo">
+        <div class="logo-seal">SK</div>
+        <div>
+          <strong style="font-family:'Fraunces',serif;font-size:19px;">Sri Kathiravan &amp; Co.</strong>
+          <div style="font-size:11px;color:var(--saffron);font-weight:700;">Tax | Audit | Advisory</div>
+        </div>
+      </a>
+      <div class="menu">
+        <a href="#pillars">Audit &amp; Practice</a>
+        <a href="#steps">How It Works</a>
+        <a href="#directory">Services</a>
+        <a href="#visit">Visit Us</a>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-plum" style="background:#f3e8ff;color:var(--plum);" onclick="toggleTa()" id="taSwitch">தமிழ்</button>
+        <button class="btn-saffron" onclick="window.open('https://wa.me/918807836326','_blank')">Book Consultation</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-minimal">
+      <span class="hero-tag">Trusted GST, Income Tax Audit &amp; Business Advisory</span>
+      <h1 id="mainTitle">Reliable Advice. Timely Action. Lasting Audit &amp; Tax Confidence.</h1>
+      <div class="tamil-banner">“சரியான ஆலோசனை இன்று... பாதுகாப்பான வணிகம் நாளை.”</div>
+      <p id="mainDesc">Serving traders, manufacturers, and exporters across Tamil Nadu with Statutory &amp; Tax Audits u/s 44AB, GSTR-9C reconciliations, Show Cause Notice replies, and APL-01 Appeals.</p>
+      <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+        <button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp Advisory Desk</button>
+        <button class="btn-saffron" onclick="document.getElementById('visit').scrollIntoView()">Schedule Office Visit</button>
+      </div>
+
+      <div class="trust-row">
+        <div class="trust-box"><strong>10+</strong><span>Years Experience</span></div>
+        <div class="trust-box"><strong>500+</strong><span>Businesses &amp; Audits</span></div>
+        <div class="trust-box"><strong>100%</strong><span>Legally Verified</span></div>
+        <div class="trust-box"><strong>24 / 7</strong><span>Response Desk</span></div>
+      </div>
+    </section>
+
+    <section id="pillars" class="fade-up">
+      <div class="sec-center">
+        <h2>Three Pillars of Statutory Excellence</h2>
+        <p>Focused practice built on bare acts, audited accuracy, and practical representation.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar-card active" onclick="highlightPillar(this)">
+          <div class="pillar-icon">📊</div>
+          <h3>Audit &amp; Assurance</h3>
+          <p style="font-size:13.5px;color:var(--muted);">Thorough verification of books, tax credits, and statutory forms.</p>
+          <ul>
+            <li>Sec 44AB Tax Audit (Form 3CD)</li>
+            <li>GSTR-9 &amp; GSTR-9C Audit</li>
+            <li>Internal &amp; Stock Audits</li>
+          </ul>
+        </div>
+        <div class="pillar-card" onclick="highlightPillar(this)">
+          <div class="pillar-icon">⚖️</div>
+          <h3>GST Notice &amp; Appeals</h3>
+          <p style="font-size:13.5px;color:var(--muted);">Case-law backed defense for scrutiny and adjudication orders.</p>
+          <ul>
+            <li>Sec 73 / 74 SCN &amp; ASMT-10</li>
+            <li>APL-01 Appellate Filing</li>
+            <li>Personal Hearing Representation</li>
+          </ul>
+        </div>
+        <div class="pillar-card" onclick="highlightPillar(this)">
+          <div class="pillar-icon">🏦</div>
+          <h3>Tax &amp; MSME Banking</h3>
+          <p style="font-size:13.5px;color:var(--muted);">Proactive tax filing and bank-ready financial structuring.</p>
+          <ul>
+            <li>ITR-1 to 7 &amp; Refund Tracking</li>
+            <li>CMA Data &amp; Loan Reports</li>
+            <li>Tally Bookkeeping &amp; Training</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="steps" class="fade-up">
+      <div class="sec-center">
+        <h2>From Notice or Audit to Closure, Step by Step</h2>
+        <p>Click any step to highlight our commitment at every stage.</p>
+      </div>
+      <div class="deck">
+        <div class="deck-card selected" onclick="pickDeck(this)"><div class="deck-num">01</div><h4>Send Notice / Books</h4><p style="font-size:13px;margin-top:6px;">Share your GST notice, order, or financial ledger on WhatsApp or Email.</p></div>
+        <div class="deck-card" onclick="pickDeck(this)"><div class="deck-num">02</div><h4>Free Initial Review</h4><p style="font-size:13px;margin-top:6px;">Demand-wise audit check &amp; legal defense identification.</p></div>
+        <div class="deck-card" onclick="pickDeck(this)"><div class="deck-num">03</div><h4>Draft Reply / Report</h4><p style="font-size:13px;margin-top:6px;">Bare-act extracts, verified judgments &amp; reconciliation schedules.</p></div>
+        <div class="deck-card" onclick="pickDeck(this)"><div class="deck-num">04</div><h4>File &amp; Follow Up</h4><p style="font-size:13px;margin-top:6px;">Online filing, personal hearing advocacy &amp; tracking until closure.</p></div>
+      </div>
+    </section>
+
+    <section id="directory" class="fade-up">
+      <div class="sec-center">
+        <h2>All Business &amp; Audit Services</h2>
+        <p>Direct WhatsApp consultation available for every service area.</p>
+      </div>
+      <div class="srv-list">
+        <div class="srv-row"><div><h4>01. GST Registration</h4><p>Regular, Composition, Casual, Export &amp; ISD registrations.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>02. GST Return Filing</h4><p>GSTR-1, 3B, 9, CMP-08 &amp; ITC-04 timely filings.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>03. GST Notice Reply</h4><p>SCN, ASMT-10, DRC-01/01A &amp; Rule 86A defense.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>04. GST Appeal (APL-01)</h4><p>First appellate filing &amp; Sec 107(6) pre-deposit compliance.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>05. E-Way Bill Issues</h4><p>Sec 129/130 detention &amp; MOV-07 penalty mitigation.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>06. Income Tax Filing (ITR)</h4><p>ITR-1 to 7, capital gains &amp; presumptive schemes.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>07. Income Tax Refund</h4><p>Refund tracking, Sec 154 rectification &amp; 143(1) replies.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>08. Banking &amp; CMA Reports</h4><p>CMA data, working capital &amp; MSME loan documentation.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>09. Statutory &amp; GST Audit</h4><p>Sec 44AB Tax Audits, Form 3CD &amp; GSTR-9C reconciliation.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+        <div class="srv-row"><div><h4>10. Tally &amp; GST Training</h4><p>Monthly Tally bookkeeping &amp; practical staff GST training.</p></div><button class="btn-plum" onclick="window.open('https://wa.me/918807836326','_blank')">Ask</button></div>
+      </div>
+    </section>
+
+    <section id="visit" class="fade-up">
+      <div class="visit-card">
+        <div>
+          <span class="hero-tag" style="background:rgba(255,255,255,0.12);border-color:rgba(255,255,255,0.2);color:#fed7aa;">Free Initial Consultation</span>
+          <h2 style="font-family:'Fraunces',serif;font-size:32px;margin-bottom:10px;">Visit Our Office or Share Your Notice</h2>
+          <p style="color:#e9d5ff;font-size:14.5px;margin-bottom:18px;">Vel Murugan (Tax | Audit | Advisory)<br />KKP Complex, Salem Main Road, Old Post Office, 2nd Floor, Jalakandapuram - 636501, Salem, Tamil Nadu.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-saffron" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp: +91 8807836326</button>
+            <button class="btn-plum" style="background:rgba(255,255,255,0.14);" onclick="location.href='mailto:info@skctaxconsultants.com'">info@skctaxconsultants.com</button>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:18px;padding:26px;border:1px solid rgba(255,255,255,0.15);">
+          <h4 style="color:#fdba74;margin-bottom:8px;">“உங்கள் வணிகம்... எங்கள் வரி நிபுணத்துவம்.”</h4>
+          <p style="font-size:13.5px;color:#f3e8ff;">No commitment until you decide to proceed. Clear audit roadmap and statutory timeline assessment on your very first call.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Sri Kathiravan &amp; Co. • Sample Layout 05: Warm Heritage Minimal</footer>
+
+  <script>
+    function highlightPillar(el) {
+      document.querySelectorAll(".pillar-card").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+    }
+    function pickDeck(el) {
+      document.querySelectorAll(".deck-card").forEach(c => c.classList.remove("selected"));
+      el.classList.add("selected");
+    }
+    let ta = false;
+    function toggleTa() {
+      ta = !ta;
+      document.getElementById("taSwitch").textContent = ta ? "English" : "தமிழ்";
+      document.getElementById("mainTitle").textContent = ta
+        ? "நம்பகமான ஆலோசனை. உரிய நேரத்தில் செயல். நீடித்த தணிக்கை & வரி பாதுகாப்பு."
+        : "Reliable Advice. Timely Action. Lasting Audit & Tax Confidence.";
+      document.getElementById("mainDesc").textContent = ta
+        ? "தமிழ்நாடு முழுவதும் பிரிவு 44AB தணிக்கை, GSTR-9C சரிபார்ப்பு, நோட்டீஸ் பதில் மற்றும் APL-01 மேல்முறையீட்டு சேவைகள்."
+        : "Serving traders, manufacturers, and exporters across Tamil Nadu with Statutory & Tax Audits u/s 44AB, GSTR-9C reconciliations, Show Cause Notice replies, and APL-01 Appeals.";
+    }
+    const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("visible")), { threshold: 0.1 });
+    document.querySelectorAll(".fade-up").forEach(el => obs.observe(el));
+  </script>
+</body>
+</html>

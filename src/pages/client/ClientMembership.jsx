@@ -25,6 +25,7 @@ import {
   HiOutlineXMark,
   HiOutlineCheckCircle,
   HiOutlineExclamationCircle,
+  HiOutlineTrash,
 } from "react-icons/hi2";
 import { formatDate, formatTime, formatDateTimeAgo, formatFullDateTime } from "../../utils/dateFormat";
 
@@ -155,13 +156,7 @@ export default function ClientMembership() {
     }
   };
 
-  useEffect(() => {
-    fetchMembership();
-    fetchFiles();
-    fetchMyPriorityDocs();
-  }, []);
-
-  const fetchMyPriorityDocs = async () => {
+  async function fetchMyPriorityDocs() {
     setLoadingDocs(true);
     try {
       const res = await api.get("/Client/PriorityDocs/MyRequests");
@@ -171,9 +166,9 @@ export default function ClientMembership() {
     } finally {
       setLoadingDocs(false);
     }
-  };
+  }
 
-  const fetchMembership = async () => {
+  async function fetchMembership() {
     setLoading(true);
     try {
       const [res, settingsRes] = await Promise.allSettled([
@@ -193,14 +188,22 @@ export default function ClientMembership() {
     } finally {
       setLoading(false);
     }
-  };
+  }
 
-  const fetchFiles = async () => {
+  async function fetchFiles() {
     try {
       const res = await api.get("/Client/Files");
       setFiles(res.data || []);
-    } catch {}
-  };
+    } catch (err) {
+      void err;
+    }
+  }
+
+  useEffect(() => {
+    fetchMembership();
+    fetchFiles();
+    fetchMyPriorityDocs();
+  }, []);
 
   const isMember = statusData?.isActive;
   const planType = (statusData?.membershipPlan || "GOLD").toUpperCase();

@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import api from "../../api/axiosInstance";
 import toast from "react-hot-toast";
 import "../../styles/AdminProfile.css";
+import { getAuthRole, getAuthUserName } from "../../utils/tokenHelper";
 import {
   HiOutlineUserCircle,
   HiOutlineKey,
@@ -27,11 +28,11 @@ export default function AdminProfilePage() {
   // Profile fields state
   const [profile, setProfile] = useState({
     id: null,
-    name: localStorage.getItem("skc-name") || "Administrator",
+    name: getAuthUserName() || "Administrator",
     email: "",
     mobile: "",
     altmobile: "",
-    role: localStorage.getItem("skc-role") || "ADMIN",
+    role: getAuthRole() || "ADMIN",
     active: true,
   });
 

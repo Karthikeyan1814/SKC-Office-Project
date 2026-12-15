@@ -42,7 +42,7 @@ export default function ActDetails() {
 
             <section className="act-hero">
 
-                <h1>
+                <h1 style={{color:"white"}}>
 
                     Indian Tax &
                     <span> Legal Resource Library</span>

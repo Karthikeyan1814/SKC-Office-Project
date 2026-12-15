@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Kathiravan &amp; Co. | National Corporate Assurance — Sample Layout 09</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0c2340;
+      --azure: #0284c7;
+      --azure-light: #e0f2fe;
+      --gold: #eab308;
+      --slate: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Source Sans 3', sans-serif; color: var(--ink); background: #fff; line-height: 1.6; }
+
+    /* Top Corporate Utility Bar */
+    .top-bar {
+      background: #07172c; color: #cbd5e1; font-size: 12.5px; padding: 8px 24px;
+    }
+    .top-bar-inner {
+      max-width: 1240px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+
+    header {
+      position: sticky; top: 0; z-index: 100; background: #fff; border-bottom: 1px solid var(--border);
+      box-shadow: 0 4px 16px rgba(12, 35, 64, 0.05);
+    }
+    .nav-wrap {
+      max-width: 1240px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
+    .brand-shield {
+      width: 40px; height: 40px; border-radius: 8px; background: var(--navy); color: #fff;
+      font-family: 'Montserrat', sans-serif; font-weight: 800; display: grid; place-items: center;
+      border-bottom: 3px solid var(--gold);
+    }
+    nav { display: flex; gap: 26px; }
+    nav a { text-decoration: none; color: var(--muted); font-weight: 700; font-size: 14px; }
+    nav a:hover { color: var(--azure); }
+    .btn-azure {
+      background: var(--azure); color: #fff; border: none; border-radius: 6px;
+      padding: 10px 18px; font-weight: 700; font-size: 13.5px; cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+    .btn-azure:hover { background: #0369a1; transform: translateY(-1px); }
+
+    /* Full-Width Navy-Azure Hero Banner */
+    .hero-banner {
+      background: linear-gradient(125deg, #07172c 0%, #0c2340 55%, #0369a1 100%);
+      color: #fff; padding: 76px 24px 104px;
+    }
+    .wrap { max-width: 1240px; margin: 0 auto; }
+    .hero-banner h1 {
+      font-family: 'Montserrat', sans-serif; font-size: clamp(30px, 4vw, 48px); line-height: 1.15;
+      max-width: 800px; margin: 14px 0 16px;
+    }
+    .hero-banner p { color: #bae6fd; font-size: 17px; max-width: 680px; margin-bottom: 24px; }
+
+    /* Overlapping KPI Ribbon */
+    .kpi-ribbon {
+      max-width: 1240px; margin: -52px auto 0; padding: 0 24px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; position: relative; z-index: 10;
+    }
+    .kpi-tile {
+      background: #fff; border-radius: 12px; padding: 22px; border: 1px solid var(--border);
+      border-top: 4px solid var(--azure); box-shadow: 0 14px 32px rgba(12, 35, 64, 0.1);
+      transition: transform 0.25s;
+    }
+    .kpi-tile:hover { transform: translateY(-4px); }
+    .kpi-tile strong { font-family: 'Montserrat', sans-serif; font-size: 30px; color: var(--navy); display: block; }
+    .kpi-tile span { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+
+    /* Interactive Industry Selector */
+    section { padding: 68px 24px; }
+    .sec-h2 { font-family: 'Montserrat', sans-serif; font-size: clamp(24px, 3vw, 34px); color: var(--navy); margin-bottom: 8px; }
+    .ind-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0 24px; }
+    .ind-btn {
+      padding: 10px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--slate);
+      font-weight: 700; font-size: 14px; cursor: pointer; color: var(--navy); transition: all 0.2s;
+    }
+    .ind-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    .ind-panel {
+      background: var(--slate); border: 1px solid var(--border); border-radius: 14px; padding: 32px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center;
+      animation: fadeSwap 0.3s ease;
+    }
+    @keyframes fadeSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .ind-panel ul { list-style: none; display: grid; gap: 10px; }
+    .ind-panel li { background: #fff; padding: 12px 16px; border-radius: 8px; border-left: 4px solid var(--azure); font-weight: 600; font-size: 14px; }
+
+    /* Chevron 4-Step Flow */
+    .flow-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 26px; }
+    .flow-card {
+      background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+      border-bottom: 4px solid var(--navy); transition: all 0.25s;
+    }
+    .flow-card:hover { border-bottom-color: var(--gold); transform: translateY(-4px); box-shadow: 0 12px 26px rgba(12,35,64,0.08); }
+    .flow-badge { display: inline-block; background: var(--azure-light); color: var(--azure); font-weight: 800; font-size: 12px; padding: 3px 10px; border-radius: 999px; margin-bottom: 10px; }
+
+    /* Services 2-Column */
+    .srv-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 24px; }
+    .srv-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; display: flex; gap: 14px; }
+    .srv-card strong { color: var(--azure); font-family: 'Montserrat', sans-serif; }
+
+    footer { background: var(--navy); color: #cbd5e1; padding: 34px 24px; text-align: center; font-size: 13.5px; }
+
+    @media (max-width: 900px) {
+      .kpi-ribbon, .ind-panel, .flow-4, .srv-2 { grid-template-columns: 1fr; }
+      .kpi-ribbon { margin-top: 20px; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-bar-inner">
+      <span>📍 KKP Complex, Jalakandapuram - 636501, Salem, Tamil Nadu</span>
+      <span>📞 +91 8807836326 • ✉️ info@skctaxconsultants.com</span>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <div class="brand-shield">SK</div>
+        <div>
+          <strong style="font-family:'Montserrat',sans-serif;font-size:17px;">Sri Kathiravan &amp; Co.</strong>
+          <div style="font-size:11px;color:var(--azure);font-weight:700;">Tax | Audit | Advisory</div>
+        </div>
+      </a>
+      <nav>
+        <a href="#industry">Industry Audits</a>
+        <a href="#services">Services</a>
+        <a href="#workflow">Process</a>
+        <a href="#office">Office</a>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-azure" style="background:var(--navy);" onclick="toggleTa()">தமிழ் / EN</button>
+        <button class="btn-azure" onclick="window.open('https://wa.me/918807836326','_blank')">Book Consultation</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero-banner">
+    <div class="wrap">
+      <span style="display:inline-block;padding:4px 12px;background:rgba(234,179,8,0.2);color:#fde047;border-radius:4px;font-size:12px;font-weight:800;">CHARTERED TAX &amp; ASSURANCE PRACTICE</span>
+      <h1 id="heroTitle">Corporate-Grade Tax Audits, GST Defense &amp; Appellate Representation.</h1>
+      <p id="heroSub">“சரியான ஆலோசனை இன்று... பாதுகாப்பான வணிகம் நாளை.” Practical statutory solutions for growing enterprises across Tamil Nadu.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <button class="btn-azure" style="background:var(--gold);color:#0c2340;" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp Advisory Desk</button>
+        <button class="btn-azure" style="background:rgba(255,255,255,0.14);" onclick="document.getElementById('industry').scrollIntoView()">Explore Industry Audits</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="kpi-ribbon">
+    <div class="kpi-tile"><strong>10+ Years</strong><span>Statutory Practice</span></div>
+    <div class="kpi-tile"><strong>500+</strong><span>Businesses &amp; Audits</span></div>
+    <div class="kpi-tile"><strong>100%</strong><span>Bare-Act Backed</span></div>
+    <div class="kpi-tile"><strong>24 / 7</strong><span>Notice Desk Support</span></div>
+  </div>
+
+  <section id="industry">
+    <div class="wrap">
+      <h2 class="sec-h2">Tailored Audit &amp; Compliance by Industry</h2>
+      <p style="color:var(--muted);">Select your business sector to view our dedicated audit and tax workflow.</p>
+      <div class="ind-tabs">
+        <button class="ind-btn active" onclick="loadInd('TEXTILE', this)">Textile &amp; Spinning Mills</button>
+        <button class="ind-btn" onclick="loadInd('MFG', this)">Manufacturing &amp; MSMEs</button>
+        <button class="ind-btn" onclick="loadInd('TRADE', this)">Wholesale &amp; Traders</button>
+        <button class="ind-btn" onclick="loadInd('EXPORT', this)">Exporters &amp; Logistics</button>
+      </div>
+      <div class="ind-panel" id="indPanel">
+        <div>
+          <h3 style="font-family:'Montserrat',sans-serif;font-size:24px;color:var(--navy);margin-bottom:10px;">Textile &amp; Spinning Sector Audit Desk</h3>
+          <p style="color:var(--muted);margin-bottom:16px;">Specialized inverted duty structure checks, job-work ITC-04 compliance, and working capital CMA bank audits.</p>
+          <button class="btn-azure" onclick="window.open('https://wa.me/918807836326','_blank')">Consult Textile Specialist →</button>
+        </div>
+        <ul>
+          <li>✓ Sec 44AB Tax Audit &amp; Inventory Stock Valuation</li>
+          <li>✓ Job-Work ITC-04 &amp; GSTR-9C Reconciliation</li>
+          <li>✓ Bank CMA Data &amp; Term Loan Documentation</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="services" style="background:var(--slate);">
+    <div class="wrap">
+      <h2 class="sec-h2">10 Core Practice Services</h2>
+      <div class="srv-2">
+        <div class="srv-card"><strong>01</strong><div><h4>GST Registration &amp; Amendments</h4><p style="font-size:13.5px;color:var(--muted);">Regular, Composition, Casual, Export &amp; ISD registrations.</p></div></div>
+        <div class="srv-card"><strong>02</strong><div><h4>GST Return Filing</h4><p style="font-size:13.5px;color:var(--muted);">GSTR-1, 3B, 9, CMP-08 &amp; ITC-04 filed on schedule.</p></div></div>
+        <div class="srv-card"><strong>03</strong><div><h4>GST Notice Reply (SCN / ASMT)</h4><p style="font-size:13.5px;color:var(--muted);">Sec 73/74 SCN, DRC-01, Rule 86A &amp; personal hearing defense.</p></div></div>
+        <div class="srv-card"><strong>04</strong><div><h4>GST Appeal Filing (APL-01)</h4><p style="font-size:13.5px;color:var(--muted);">Sec 107(6) pre-deposit check, Rule 108 &amp; stay petitions.</p></div></div>
+        <div class="srv-card"><strong>05</strong><div><h4>E-Way Bill Detention (Sec 129/130)</h4><p style="font-size:13.5px;color:var(--muted);">MOV-07 replies &amp; penalty reduction representation.</p></div></div>
+        <div class="srv-card"><strong>06</strong><div><h4>Income Tax Filing (ITR-1 to 7)</h4><p style="font-size:13.5px;color:var(--muted);">Salaried, business, capital gains &amp; presumptive taxation.</p></div></div>
+        <div class="srv-card"><strong>07</strong><div><h4>Income Tax Refunds &amp; Sec 143(1)</h4><p style="font-size:13.5px;color:var(--muted);">Refund tracking, Sec 154 rectifications &amp; assessment replies.</p></div></div>
+        <div class="srv-card"><strong>08</strong><div><h4>Banking &amp; Loan Consultancy</h4><p style="font-size:13.5px;color:var(--muted);">Project reports, CMA data &amp; working capital loan packs.</p></div></div>
+        <div class="srv-card"><strong>09</strong><div><h4>Statutory &amp; GSTR-9C Audit</h4><p style="font-size:13.5px;color:var(--muted);">Sec 44AB Tax Audits, Form 3CD &amp; books-to-returns matching.</p></div></div>
+        <div class="srv-card"><strong>10</strong><div><h4>Tally Bookkeeping &amp; Training</h4><p style="font-size:13.5px;color:var(--muted);">Internal stock audits &amp; practical GST training for staff.</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="workflow">
+    <div class="wrap">
+      <h2 class="sec-h2">How We Deliver Every Engagement</h2>
+      <div class="flow-4">
+        <div class="flow-card"><span class="flow-badge">STEP 01</span><h4>Share Notice / Books</h4><p style="font-size:13.5px;color:var(--muted);">WhatsApp or email your notice copy or ledger trial balance.</p></div>
+        <div class="flow-card"><span class="flow-badge">STEP 02</span><h4>Free Statutory Review</h4><p style="font-size:13.5px;color:var(--muted);">Demand-wise review &amp; GSTR-2B ITC verification.</p></div>
+        <div class="flow-card"><span class="flow-badge">STEP 03</span><h4>Bare-Act Drafting</h4><p style="font-size:13.5px;color:var(--muted);">Legal reply, audit report or APL-01 backed by case laws.</p></div>
+        <div class="flow-card"><span class="flow-badge">STEP 04</span><h4>Filing &amp; Hearing</h4><p style="font-size:13.5px;color:var(--muted);">Portal filing, hearing representation &amp; final closure.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <footer id="office">
+    <strong style="color:#fff;">Sri Kathiravan &amp; Co. • Vel Murugan (Tax | Audit | Advisory)</strong><br />
+    KKP Complex, Salem Main Road, Old Post Office, 2nd Floor, Jalakandapuram - 636501, Salem, TN • 📞 +91 8807836326 • Sample Layout 09
+  </footer>
+
+  <script>
+    const IND = {
+      TEXTILE: ["Textile & Spinning Sector Audit Desk", "Specialized inverted duty structure checks, job-work ITC-04 compliance, and working capital CMA bank audits.", ["Sec 44AB Tax Audit & Inventory Stock Valuation", "Job-Work ITC-04 & GSTR-9C Reconciliation", "Bank CMA Data & Term Loan Documentation"]],
+      MFG: ["Manufacturing & MSME Assurance", "Fixed asset register audit, MSME 43B(h) creditor compliance, and factory cost controls.", ["Form 3CD Tax Audit & Depreciation Schedules", "GSTR-2B Capital Goods & Raw Material ITC Audit", "ASMT-10 & Departmental Audit Defense"]],
+      TRADE: ["Wholesale & Retail Trading Compliance", "High-volume invoice matching, e-invoice IRN validation, and seamless monthly return filing.", ["GSTR-1 vs 3B vs Books Reconciliation", "Section 73/74 SCN & Mismatch Notice Replies", "Tally Bookkeeping & Staff GST Training"]],
+      EXPORT: ["Exporters & Logistics Defense Desk", "LUT export compliance, GST refund tracking, and Section 129/130 E-Way Bill detention defense.", ["Export Refund & LUT Filing Support", "MOV-07 Detention Replies & Penalty Reduction", "Customs & GST Cross-Reconciliation"]]
+    };
+    function loadInd(k, btn) {
+      document.querySelectorAll(".ind-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const [h, p, items] = IND[k];
+      document.getElementById("indPanel").innerHTML = `
+        <div>
+          <h3 style="font-family:'Montserrat',sans-serif;font-size:24px;color:var(--navy);margin-bottom:10px;">${h}</h3>
+          <p style="color:var(--muted);margin-bottom:16px;">${p}</p>
+          <button class="btn-azure" onclick="window.open('https://wa.me/918807836326','_blank')">Consult Sector Specialist →</button>
+        </div>
+        <ul>${items.map(i => `<li>✓ ${i}</li>`).join("")}</ul>
+      `;
+    }
+    let ta = false;
+    function toggleTa() {
+      ta = !ta;
+      document.getElementById("heroTitle").textContent = ta
+        ? "நிறுவனத் தரத்திலான வரி தணிக்கை, ஜிஎஸ்டி பாதுகாப்பு & மேல்முறையீடு."
+        : "Corporate-Grade Tax Audits, GST Defense & Appellate Representation.";
+    }
+  </script>
+</body>
+</html>

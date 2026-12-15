@@ -1,9 +1,9 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { isTokenExpired, clearUserSession } from "../utils/tokenHelper";
+import { isTokenExpired, clearUserSession, getAuthToken, getAuthRole } from "../utils/tokenHelper";
 
 const ProductionRoute = ({ allowedRole }) => {
-    const token = localStorage.getItem("skc-token");
-    const role = localStorage.getItem("skc-role");
+    const token = getAuthToken();
+    const role = getAuthRole();
 
     if (!token) {
         return <Navigate to="/SignIn" replace />;

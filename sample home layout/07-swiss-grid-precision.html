@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Kathiravan &amp; Co. | Swiss Architectural Grid — Sample Layout 07</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --stone: #f5f4f0;
+      --paper: #ffffff;
+      --ink: #141414;
+      --muted: #57534e;
+      --rust: #c2410c;
+      --line: #d6d3cb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--stone); color: var(--ink); font-family: 'IBM Plex Sans', sans-serif; line-height: 1.55; }
+    .mono { font-family: 'IBM Plex Mono', monospace; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--stone); border-bottom: 1px solid var(--ink);
+    }
+    .nav-grid {
+      max-width: 1320px; margin: 0 auto;
+      display: grid; grid-template-columns: auto 1fr auto; align-items: center;
+    }
+    .brand-cell {
+      padding: 16px 24px; border-right: 1px solid var(--line);
+      text-decoration: none; color: var(--ink); display: flex; align-items: center; gap: 10px;
+    }
+    .code-tag {
+      background: var(--ink); color: var(--stone); padding: 4px 8px;
+      font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 600;
+    }
+    .nav-links { display: flex; gap: 28px; padding: 0 28px; }
+    .nav-links a { text-decoration: none; color: var(--muted); font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+    .nav-links a:hover { color: var(--rust); }
+    .nav-cta { display: flex; border-left: 1px solid var(--line); }
+    .btn-mono {
+      border: none; background: transparent; padding: 18px 20px; cursor: pointer;
+      font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; font-weight: 600;
+      border-right: 1px solid var(--line); transition: background 0.2s, color 0.2s;
+    }
+    .btn-mono:hover { background: var(--ink); color: #fff; }
+    .btn-rust { background: var(--rust); color: #fff; border-right: none; }
+    .btn-rust:hover { background: #9a3412; }
+
+    .container { max-width: 1320px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: var(--paper); }
+
+    /* Swiss Hairline Hero */
+    .swiss-hero {
+      display: grid; grid-template-columns: 1.4fr 0.6fr; border-bottom: 1px solid var(--line);
+    }
+    .hero-main { padding: 64px 42px; border-right: 1px solid var(--line); }
+    .hero-main h1 { font-size: clamp(32px, 4.2vw, 54px); font-weight: 700; letter-spacing: -1.2px; line-height: 1.08; margin: 14px 0 18px; }
+    .hero-main p { color: var(--muted); font-size: 16px; max-width: 620px; margin-bottom: 26px; }
+
+    .hero-ledger { padding: 36px 28px; background: var(--stone); display: flex; flex-direction: column; justify-content: space-between; }
+    .ledger-row { border-bottom: 1px solid var(--line); padding: 14px 0; display: flex; justify-content: space-between; align-items: baseline; }
+    .ledger-row strong { font-family: 'IBM Plex Mono', monospace; font-size: 26px; color: var(--rust); }
+    .ledger-row span { font-size: 12.5px; color: var(--muted); }
+
+    /* Compliance Calendar & Audit Matrix */
+    .sec-band { border-bottom: 1px solid var(--line); }
+    .sec-head { padding: 36px 42px 24px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+    .sec-head h2 { font-size: 28px; letter-spacing: -0.5px; }
+    .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .f-tab {
+      padding: 7px 14px; border: 1px solid var(--line); background: var(--stone);
+      font-family: 'IBM Plex Mono', monospace; font-size: 12px; cursor: pointer; transition: all 0.2s;
+    }
+    .f-tab.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .cell-card {
+      padding: 32px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line);
+      transition: background 0.2s;
+    }
+    .cell-card:hover { background: var(--stone); }
+    .cell-code { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--rust); font-weight: 600; }
+    .cell-card h3 { font-size: 20px; margin: 8px 0 10px; }
+    .cell-card p { font-size: 13.5px; color: var(--muted); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); }
+    .step-cell { padding: 32px 42px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .step-cell:nth-child(2n) { border-right: none; }
+
+    footer { padding: 28px 42px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--muted); }
+
+    @media (max-width: 920px) {
+      .swiss-hero, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .hero-main, .cell-card, .step-cell { border-right: none; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-grid">
+      <a href="#" class="brand-cell">
+        <span class="code-tag">SKC.AUDIT</span>
+        <strong>Sri Kathiravan &amp; Co.</strong>
+      </a>
+      <div class="nav-links">
+        <a href="#practice">Audit &amp; Tax</a>
+        <a href="#directory">Compliance Ledger</a>
+        <a href="#process">Workflow</a>
+        <a href="#office">Salem Desk</a>
+      </div>
+      <div class="nav-cta">
+        <button class="btn-mono" onclick="toggleLang()" id="taB">TA / EN</button>
+        <button class="btn-mono btn-rust" onclick="window.open('https://wa.me/918807836326','_blank')">SCHEDULE AUDIT →</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <section class="swiss-hero">
+      <div class="hero-main">
+        <span class="code-tag" style="background:var(--rust);">CHARTERED TAX &amp; AUDIT LEDGER</span>
+        <h1 id="heroTitle">Structured Tax Audits, GSTR-9C Reconciliations &amp; GST Litigation.</h1>
+        <p id="heroDesc">“சரியான ஆலோசனை இன்று... பாதுகாப்பான வணிகம் நாளை.” Practical, bare-act rooted statutory compliance and representation for businesses across Tamil Nadu.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-mono" style="border:1px solid var(--ink);background:var(--ink);color:#fff;" onclick="window.open('https://wa.me/918807836326','_blank')">WHATSAPP NOTICE COPY</button>
+          <button class="btn-mono" style="border:1px solid var(--ink);" onclick="location.href='mailto:info@skctaxconsultants.com'">EMAIL DOCUMENTS</button>
+        </div>
+      </div>
+      <div class="hero-ledger">
+        <div>
+          <div class="mono" style="font-size:11.5px;color:var(--rust);margin-bottom:10px;">FIRM BENCHMARKS</div>
+          <div class="ledger-row"><span>Practice Tenure</span><strong>10+ Yrs</strong></div>
+          <div class="ledger-row"><span>Audits &amp; Clients</span><strong>500+</strong></div>
+          <div class="ledger-row"><span>Bare-Act Citation</span><strong>100%</strong></div>
+          <div class="ledger-row" style="border-bottom:none;"><span>Response Desk</span><strong>24/7</strong></div>
+        </div>
+        <div class="mono" style="font-size:11.5px;color:var(--muted);margin-top:20px;">VEL MURUGAN • TAX | AUDIT | ADVISORY</div>
+      </div>
+    </section>
+
+    <section id="practice" class="sec-band">
+      <div class="sec-head">
+        <div>
+          <span class="mono" style="font-size:11.5px;color:var(--rust);">CORE DISCIPLINES</span>
+          <h2>Statutory Audit &amp; Appellate Practice</h2>
+        </div>
+        <div class="filter-tabs">
+          <button class="f-tab active" onclick="filterTrack('ALL', this)">ALL TRACKS</button>
+          <button class="f-tab" onclick="filterTrack('AUDIT', this)">AUDITS (44AB / 9C)</button>
+          <button class="f-tab" onclick="filterTrack('LITIGATION', this)">NOTICES &amp; APPEALS</button>
+          <button class="f-tab" onclick="filterTrack('FINANCE', this)">TAX &amp; BANKING</button>
+        </div>
+      </div>
+      <div class="grid-3" id="trackGrid"></div>
+    </section>
+
+    <section id="directory" class="sec-band">
+      <div class="sec-head">
+        <div>
+          <span class="mono" style="font-size:11.5px;color:var(--rust);">SERVICE INDEX 01—10</span>
+          <h2>End-to-End Business &amp; Compliance Services</h2>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="step-cell"><span class="cell-code">SRV.01</span><h3>GST Registration &amp; Amendments</h3><p>Regular, Composition, Casual, Export &amp; ISD registrations online.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.02</span><h3>GST Return Filing</h3><p>GSTR-1, 3B, 9, CMP-08 &amp; ITC-04 filed accurately within statutory dates.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.03</span><h3>GST Notice Reply</h3><p>Section 73/74 SCN, ASMT-10, DRC-01/01A &amp; Rule 86A defense.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.04</span><h3>GST Appeal (APL-01)</h3><p>First Appellate Authority filing, pre-deposit u/s 107(6) &amp; stay petitions.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.05</span><h3>E-Way Bill Detention (Sec 129/130)</h3><p>MOV-07 replies, penalty mitigation &amp; transporter advisory.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.06</span><h3>Income Tax Filing (ITR-1 to 7)</h3><p>Salaried, traders &amp; MSMEs with capital gains &amp; tax planning.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.07</span><h3>IT Refunds &amp; Sec 143(1)</h3><p>Refund tracking, Sec 154 rectifications &amp; assessment responses.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.08</span><h3>Banking &amp; CMA Project Reports</h3><p>Working capital CMA data &amp; MSME term loan documentation.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.09</span><h3>Statutory &amp; GST Audit (44AB / 9C)</h3><p>Books-to-returns reconciliation, Form 3CD &amp; GSTR-2B matching.</p></div>
+        <div class="step-cell"><span class="cell-code">SRV.10</span><h3>Internal Audit &amp; Tally Training</h3><p>Stock audits, monthly Tally accounting &amp; staff GST compliance.</p></div>
+      </div>
+    </section>
+
+    <section id="process" class="sec-band">
+      <div class="sec-head">
+        <div><span class="mono" style="font-size:11.5px;color:var(--rust);">EXECUTION PROTOCOL</span><h2>04-Step Case Resolution</h2></div>
+      </div>
+      <div class="grid-2">
+        <div class="step-cell"><span class="cell-code">STEP.01</span><h3>Share Notice / Trial Balance</h3><p>Send a copy of the GST notice, order, or books via WhatsApp (+91 8807836326) or Email.</p></div>
+        <div class="step-cell"><span class="cell-code">STEP.02</span><h3>Free Statutory Review</h3><p>Demand-wise analysis, ITC verification &amp; identification of legal defenses.</p></div>
+        <div class="step-cell"><span class="cell-code">STEP.03</span><h3>Bare-Act Drafting &amp; Audit Tie-Out</h3><p>Drafting replies, audit schedules &amp; APL-01 grounds with verified court judgments.</p></div>
+        <div class="step-cell"><span class="cell-code">STEP.04</span><h3>Portal Filing &amp; Personal Hearing</h3><p>Online submission, departmental hearing representation &amp; status tracking until closure.</p></div>
+      </div>
+    </section>
+
+    <section id="office" class="sec-band">
+      <div class="grid-2">
+        <div class="step-cell">
+          <span class="cell-code">HELPLINE &amp; CORRESPONDENCE</span>
+          <h3 style="margin:10px 0;">+91 8807836326</h3>
+          <p>Email: info@skctaxconsultants.com</p>
+        </div>
+        <div class="step-cell">
+          <span class="cell-code">PHYSICAL OFFICE</span>
+          <h3 style="margin:10px 0;">Vel Murugan — Tax | Audit | Advisory</h3>
+          <p>KKP Complex, Salem Main Road, Old Post Office, 2nd Floor, Jalakandapuram - 636501, Salem, Tamil Nadu.</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>&copy; 2026 Sri Kathiravan &amp; Co.</span>
+      <span class="mono">SAMPLE LAYOUT 07 • SWISS ARCHITECTURAL GRID</span>
+    </footer>
+  </div>
+
+  <script>
+    const TRACKS = [
+      { cat: "AUDIT", code: "SEC.44AB", title: "Income Tax Audit (3CA/3CB-3CD)", desc: "Comprehensive audit of ledgers, disallowances, MSME Sec 43B(h) & TDS compliance." },
+      { cat: "AUDIT", code: "GSTR.9C", title: "GST Annual Reconciliation Audit", desc: "Turnover, rate-wise tax & GSTR-2B ITC tie-out with audited financial statements." },
+      { cat: "AUDIT", code: "INT.AUDIT", title: "Internal & Stock Audit", desc: "Inventory verification, cash controls & Tally audit readiness for textile & MSME units." },
+      { cat: "LITIGATION", code: "SEC.73/74", title: "Show Cause Notice Reply", desc: "ASMT-10, DRC-01/01A & Rule 86A replies backed by bare acts & court judgments." },
+      { cat: "LITIGATION", code: "APL-01", title: "GST Appellate Representation", desc: "First appeal drafting, Sec 107(6) pre-deposit accuracy & personal hearing advocacy." },
+      { cat: "FINANCE", code: "CMA.LOAN", title: "Bank CMA & Project Finance", desc: "Working capital CMA data, term loan reports & audited financial packs for banks." }
+    ];
+    function filterTrack(cat, btn) {
+      if (btn) {
+        document.querySelectorAll(".f-tab").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      }
+      const list = cat === "ALL" ? TRACKS : TRACKS.filter(t => t.cat === cat);
+      document.getElementById("trackGrid").innerHTML = list.map(t => `
+        <div class="cell-card">
+          <span class="cell-code">${t.code}</span>
+          <h3>${t.title}</h3>
+          <p>${t.desc}</p>
+        </div>
+      `).join("");
+    }
+    filterTrack("ALL");
+    let ta = false;
+    function toggleLang() {
+      ta = !ta;
+      document.getElementById("heroTitle").textContent = ta
+        ? "துல்லியமான வரி தணிக்கை, GSTR-9C & ஜிஎஸ்டி வழக்குத் தீர்வுகள்."
+        : "Structured Tax Audits, GSTR-9C Reconciliations & GST Litigation.";
+    }
+  </script>
+</body>
+</html>

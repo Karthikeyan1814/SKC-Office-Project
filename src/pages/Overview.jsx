@@ -27,6 +27,7 @@ import {
   HiOutlineChatBubbleLeftEllipsis,
   HiOutlineXMark,
   HiOutlinePaperAirplane,
+  HiOutlineTrash,
 } from "react-icons/hi2";
 
 export default function Overview() {
@@ -70,6 +71,11 @@ export default function Overview() {
     replyText: "",
     status: "ACKNOWLEDGED",
     submitting: false,
+  });
+  const [deletePriorityModal, setDeletePriorityModal] = useState({
+    open: false,
+    item: null,
+    deleting: false,
   });
 
   // Time & Clock
@@ -211,6 +217,21 @@ export default function Overview() {
     } catch (err) {
       toast.error(err.response?.data?.message || "Failed to submit acknowledgment.");
       setReplyModal((prev) => ({ ...prev, submitting: false }));
+    }
+  };
+
+  // Handle Priority Doc Delete
+  const handleConfirmDeletePriorityDoc = async () => {
+    if (!deletePriorityModal.item) return;
+    setDeletePriorityModal((prev) => ({ ...prev, deleting: true }));
+    try {
+      await api.delete(`/Admin/PriorityDocs/${deletePriorityModal.item.id}`);
+      toast.success("✓ Priority request deleted.");
+      setPriorityDocs((prev) => prev.filter((d) => d.id !== deletePriorityModal.item.id));
+      setDeletePriorityModal({ open: false, item: null, deleting: false });
+    } catch (err) {
+      toast.error(err.response?.data?.message || "Failed to delete priority request.");
+      setDeletePriorityModal((prev) => ({ ...prev, deleting: false }));
     }
   };
 
@@ -370,7 +391,7 @@ export default function Overview() {
                 fontWeight: stats.pendingAppointments > 0 ? "700" : "500",
               }}
             >
-              {stats.pendingAppointments > 0 ? "⚠️ Review Slots &rarr;" : "All Reviewed &rarr;"}
+              {stats.pendingAppointments > 0 ? "⚠️ Review Slots →" : "All Reviewed →"}
             </span>
           </div>
           <div className="overview-metric-icon-box purple">
@@ -396,7 +417,7 @@ export default function Overview() {
                 fontWeight: stats.pendingMemberships > 0 ? "700" : "500",
               }}
             >
-              {stats.pendingMemberships > 0 ? "● Pending Approval &rarr;" : "Up to date &rarr;"}
+              {stats.pendingMemberships > 0 ? "● Pending Approval →" : "Up to date →"}
             </span>
           </div>
           <div className="overview-metric-icon-box green">
@@ -501,7 +522,7 @@ export default function Overview() {
             </p>
           </div>
         ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          <div className="priority-queue-scroll-list">
             {filteredPriorityDocs.map((item) => (
               <div
                 key={item.id}
@@ -574,8 +595,18 @@ export default function Overview() {
                   </div>
                 )}
 
-                {/* Action button */}
-                <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "4px" }}>
+                {/* Action buttons */}
+                <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", flexWrap: "wrap", gap: "8px", marginTop: "4px" }}>
+                  <button
+                    type="button"
+                    className="priority-delete-btn"
+                    onClick={() => setDeletePriorityModal({ open: true, item, deleting: false })}
+                    title="Delete this priority request"
+                  >
+                    <HiOutlineTrash size={14} />
+                    Delete
+                  </button>
+
                   <button
                     type="button"
                     onClick={() =>
@@ -801,6 +832,113 @@ export default function Overview() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* ── DELETE PRIORITY REQUEST CONFIRMATION MODAL ── */}
+      {deletePriorityModal.open && deletePriorityModal.item && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(0, 0, 0, 0.8)",
+            backdropFilter: "blur(8px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 9999,
+            padding: "16px",
+          }}
+          onClick={() => !deletePriorityModal.deleting && setDeletePriorityModal({ open: false, item: null, deleting: false })}
+        >
+          <div
+            style={{
+              background: "#090d16",
+              border: "1px solid rgba(239, 68, 68, 0.35)",
+              color: "#ffffff",
+              borderRadius: "18px",
+              maxWidth: "460px",
+              width: "100%",
+              padding: "24px",
+              boxShadow: "0 25px 65px rgba(0, 0, 0, 0.85)",
+            }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "14px" }}>
+              <h3 style={{ margin: 0, fontSize: "17px", fontWeight: "800", color: "#fca5a5", display: "flex", alignItems: "center", gap: "8px" }}>
+                <HiOutlineTrash size={20} color="#ef4444" />
+                Delete Priority Request
+              </h3>
+              <button
+                type="button"
+                disabled={deletePriorityModal.deleting}
+                onClick={() => setDeletePriorityModal({ open: false, item: null, deleting: false })}
+                style={{
+                  background: "rgba(255, 255, 255, 0.08)",
+                  border: "none",
+                  borderRadius: "8px",
+                  padding: "6px",
+                  cursor: deletePriorityModal.deleting ? "not-allowed" : "pointer",
+                  color: "#ffffff",
+                }}
+              >
+                <HiOutlineXMark size={18} />
+              </button>
+            </div>
+
+            <p style={{ margin: "0 0 12px", fontSize: "13px", color: "#cbd5e1", lineHeight: 1.5 }}>
+              Are you sure you want to permanently delete this VIP priority inquiry from <strong style={{ color: "#ffffff" }}>{deletePriorityModal.item.clientName}</strong>?
+            </p>
+
+            <div style={{ background: "#151d2f", borderRadius: "10px", padding: "10px 12px", marginBottom: "18px", border: "1px solid rgba(255, 255, 255, 0.08)", fontSize: "12.5px", color: "#94a3b8" }}>
+              <div style={{ color: "#fbbf24", fontWeight: "700", fontSize: "11px", marginBottom: "4px" }}>
+                {deletePriorityModal.item.docType?.replace(/_/g, " ")}
+              </div>
+              <div style={{ color: "#e2e8f0" }}>&quot;{deletePriorityModal.item.message}&quot;</div>
+            </div>
+
+            <div style={{ display: "flex", justifyContent: "flex-end", gap: "10px" }}>
+              <button
+                type="button"
+                disabled={deletePriorityModal.deleting}
+                onClick={() => setDeletePriorityModal({ open: false, item: null, deleting: false })}
+                style={{
+                  padding: "9px 16px",
+                  background: "rgba(255, 255, 255, 0.08)",
+                  color: "#ffffff",
+                  border: "none",
+                  borderRadius: "10px",
+                  fontWeight: "700",
+                  fontSize: "13px",
+                  cursor: deletePriorityModal.deleting ? "not-allowed" : "pointer",
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={deletePriorityModal.deleting}
+                onClick={handleConfirmDeletePriorityDoc}
+                style={{
+                  padding: "9px 18px",
+                  background: "linear-gradient(135deg, #ef4444, #dc2626)",
+                  color: "#ffffff",
+                  border: "none",
+                  borderRadius: "10px",
+                  fontWeight: "800",
+                  fontSize: "13px",
+                  cursor: deletePriorityModal.deleting ? "not-allowed" : "pointer",
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: "6px",
+                  boxShadow: "0 4px 14px rgba(220, 38, 38, 0.4)",
+                }}
+              >
+                <HiOutlineTrash size={15} />
+                {deletePriorityModal.deleting ? "Deleting..." : "Confirm Delete"}
+              </button>
+            </div>
           </div>
         </div>
       )}

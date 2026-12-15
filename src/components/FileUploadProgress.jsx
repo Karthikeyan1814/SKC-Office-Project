@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import {
   HiOutlineCloudArrowUp,
   HiOutlineArrowPath,
   HiOutlineCheckCircle,
   HiOutlineExclamationTriangle,
-  HiOutlineDocumentText,
   HiOutlineShieldCheck,
   HiOutlineXMark,
 } from "react-icons/hi2";
@@ -29,8 +28,6 @@ export default function FileUploadProgress({
   onRetry,
   theme = "light", // 'light' | 'dark'
 }) {
-  if (phase === "IDLE") return null;
-
   const isUploading = phase === "UPLOADING";
   const isProcessing = phase === "PROCESSING";
   const isSuccess = phase === "SUCCESS";
@@ -39,19 +36,18 @@ export default function FileUploadProgress({
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   useEffect(() => {
-    let timer = null;
-    if (isProcessing) {
-      setElapsedSeconds(1);
-      timer = setInterval(() => {
-        setElapsedSeconds((prev) => prev + 1);
-      }, 1000);
-    } else {
-      setElapsedSeconds(0);
-    }
+    if (!isProcessing) return undefined;
+    const resetTimer = setTimeout(() => setElapsedSeconds(1), 0);
+    const timer = setInterval(() => {
+      setElapsedSeconds((prev) => prev + 1);
+    }, 1000);
     return () => {
-      if (timer) clearInterval(timer);
+      clearTimeout(resetTimer);
+      clearInterval(timer);
     };
   }, [isProcessing]);
+
+  if (phase === "IDLE") return null;
 
   const cleanPercent = Math.min(100, Math.max(0, Math.round(progress)));
 

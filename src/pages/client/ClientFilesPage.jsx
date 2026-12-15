@@ -1,9 +1,10 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import api from "../../api/axiosInstance";
 import toast from "react-hot-toast";
 import "../../styles/ClientPortal.css";
 import FileUploadProgress from "../../components/FileUploadProgress";
+import MembershipOpeningSoonModal from "../../components/MembershipOpeningSoonModal";
 import { triggerBrowserDownload, extractFileNameFromHeaders } from "../../utils/fileDownloader";
 import { shareViaWhatsApp, shareViaEmail } from "../../utils/whatsappShareHelper";
 import { FaWhatsapp, FaEnvelope, FaShareAlt } from "react-icons/fa";
@@ -25,10 +26,13 @@ import {
 } from "react-icons/hi2";
 
 export default function ClientFilesPage() {
+  const navigate = useNavigate();
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [isMember, setIsMember] = useState(false);
   const [membershipData, setMembershipData] = useState(null);
+  const [membershipEnabled, setMembershipEnabled] = useState(false);
+  const [showOpeningSoonModal, setShowOpeningSoonModal] = useState(false);
 
   // Folders state
   const [folders, setFolders] = useState([]);
@@ -76,9 +80,17 @@ export default function ClientFilesPage() {
 
   const checkMembership = async () => {
     try {
-      const res = await api.get("/Client/Membership/Status");
-      setMembershipData(res.data);
-      setIsMember(Boolean(res.data?.isActive && res.data?.membershipStatus === "MEMBER"));
+      const [statusRes, settingsRes] = await Promise.allSettled([
+        api.get("/Client/Membership/Status"),
+        api.get("/Public/Membership/GlobalSettings"),
+      ]);
+      if (statusRes.status === "fulfilled") {
+        setMembershipData(statusRes.value.data);
+        setIsMember(Boolean(statusRes.value.data?.isActive && statusRes.value.data?.membershipStatus === "MEMBER"));
+      }
+      if (settingsRes.status === "fulfilled") {
+        setMembershipEnabled(Boolean(settingsRes.value.data?.membershipEnabled));
+      }
     } catch {}
   };
 
@@ -92,20 +104,36 @@ export default function ClientFilesPage() {
 
   // Inline File Viewer for Client
   const handleClientViewFile = async (f) => {
+    const todayStr = new Date().toLocaleDateString("en-CA");
+    const hasPassedDate = typeof f.expired === "boolean" ? f.expired : Boolean(f.expirationDate && f.expirationDate < todayStr);
+    if (hasPassedDate && !isMember) {
+      toast.error("This document has expired. Please click 'Request Extension' to renew access.");
+      return;
+    }
     try {
       toast.loading(`Loading ${f.fileName} for preview...`, { id: "client-view" });
       const res = await api.get(`/Client/Files/${f.id}/View`, { responseType: "blob" });
       const blobUrl = URL.createObjectURL(res.data);
       toast.dismiss("client-view");
       setViewingFile({ ...f, url: blobUrl });
-    } catch {
+    } catch (err) {
       toast.dismiss("client-view");
-      toast.error("Failed to load document preview");
+      if (err?.response?.status === 410) {
+        toast.error("This document has expired. Please request an extension.");
+      } else {
+        toast.error("Failed to load document preview");
+      }
     }
   };
 
   // Client Document Sharing Handlers
   const openShareModal = (f) => {
+    const todayStr = new Date().toLocaleDateString("en-CA");
+    const hasPassedDate = typeof f.expired === "boolean" ? f.expired : Boolean(f.expirationDate && f.expirationDate < todayStr);
+    if (hasPassedDate && !isMember) {
+      toast.error("This document has expired. Please request an extension before sharing.");
+      return;
+    }
     setSharingFile(f);
     setShowShareModal(true);
   };
@@ -468,8 +496,9 @@ export default function ClientFilesPage() {
               </span>
             </div>
           </div>
-          <Link
-            to="/Client/Membership"
+          <button
+            type="button"
+            onClick={() => (membershipEnabled ? navigate("/Client/Membership") : setShowOpeningSoonModal(true))}
             style={{
               padding: "6px 14px",
               background: "#ffffff",
@@ -478,14 +507,14 @@ export default function ClientFilesPage() {
               color: "#475569",
               fontSize: "12px",
               fontWeight: "700",
-              textDecoration: "none",
+              cursor: "pointer",
               display: "inline-flex",
               alignItems: "center",
               gap: "6px"
             }}
           >
             <HiOutlineSparkles size={14} color="#d97706" /> View VIP Plans
-          </Link>
+          </button>
         </div>
       )}
 
@@ -689,7 +718,8 @@ export default function ClientFilesPage() {
               </thead>
               <tbody>
                 {filteredFiles.map((f) => {
-                  const hasPassedDate = f.expirationDate && new Date(f.expirationDate) < new Date();
+                  const todayStr = new Date().toLocaleDateString("en-CA");
+                  const hasPassedDate = typeof f.expired === "boolean" ? f.expired : Boolean(f.expirationDate && f.expirationDate < todayStr);
                   const isBlockedExpired = hasPassedDate && !isMember;
                   const uploaderName = f.userName || (f.direction === "UPLOADED_BY_CLIENT" ? "You (Client)" : "SKC Office");
                   const isSelf = f.direction === "UPLOADED_BY_CLIENT" || (f.uploadedByRole === "CLIENT");
@@ -1540,6 +1570,10 @@ export default function ClientFilesPage() {
           </div>
         </div>
       )}
+      <MembershipOpeningSoonModal
+        isOpen={showOpeningSoonModal}
+        onClose={() => setShowOpeningSoonModal(false)}
+      />
     </div>
   );
 }

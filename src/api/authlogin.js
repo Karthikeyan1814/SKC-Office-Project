@@ -1,4 +1,5 @@
 import api from "./axiosInstance";
+import { setAuthSession } from "../utils/tokenHelper";
 
 export const authLogin = async (url, data) => {
     try {
@@ -10,21 +11,7 @@ export const authLogin = async (url, data) => {
             return response.data;
         }
 
-        const { token, role, name, id, mobile, email, gstin, pan, address, isTempPass, isDeactivated, reconsultationRequested } = response.data;
-
-        if (token) localStorage.setItem("skc-token", token);
-        if (role) localStorage.setItem("skc-role", role);
-        if (name) localStorage.setItem("skc-name", name || "");
-        if (id) localStorage.setItem("skc-id", id || "");
-        if (mobile) localStorage.setItem("skc-mobile", mobile);
-        if (email) localStorage.setItem("skc-email", email);
-        if (gstin) localStorage.setItem("skc-gstin", gstin);
-        if (pan) localStorage.setItem("skc-pan", pan);
-        if (address) localStorage.setItem("skc-address", address);
-        localStorage.setItem("skc-temppass", isTempPass ? "true" : "false");
-        localStorage.setItem("skc-deactivated", isDeactivated ? "true" : "false");
-        localStorage.setItem("skc-reconsultation-requested", reconsultationRequested ? "true" : "false");
-
+        setAuthSession(response.data || {});
         return response.data;
     } catch (error) {
         console.error("Login error:", error);
@@ -34,11 +21,9 @@ export const authLogin = async (url, data) => {
 
 export const verifyStaffLoginOtp = async (sessionId, otp) => {
     const response = await api.post("/SignIn/Staff/VerifyOtp", { sessionId, otp });
-    const { token, role, name, id } = response.data;
-    if (token) localStorage.setItem("skc-token", token);
-    if (role) localStorage.setItem("skc-role", role);
-    if (name) localStorage.setItem("skc-name", name || "");
-    if (id) localStorage.setItem("skc-id", id || "");
+    if (response.data?.token) {
+        setAuthSession({ ...(response.data || {}), role: response.data?.role || "STAFF" });
+    }
     return response.data;
 };
 
@@ -55,4 +40,4 @@ export const sendForgotPasswordOtp = async (email) => {
 export const verifyAndResetPassword = async (email, otp, newPassword) => {
     const response = await api.post("/SignIn/ForgotPassword/VerifyAndReset", { email, otp, newPassword });
     return response.data;
-};
+};

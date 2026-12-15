@@ -1,60 +1,61 @@
 import { Routes, Route, Navigate } from 'react-router-dom'
+import { lazy, Suspense, useEffect } from 'react'
 import './App.css'
 
-// Public Pages
+// Public Pages & Eager Core Shell
 import Home from './pages/Home'
-import Membership from './pages/Membership'
-import ActDetails from './pages/Actdetails'
-import SignIn from './pages/SignIn'
-
-// Layouts & Route Guards
 import HomeRoute from './routes/HomeRoute'
-import AdminRoutes from './routes/AdminRoutes'
-import StaffRoutes from './routes/StaffRoutes'
-import ClientRoutes from './routes/ClientRoutes'
 import ProductionRoute from './routes/ProductionRoutes'
-
-// Admin Pages
-import Overview from './pages/Overview'
-import ClientDetails from './pages/ClientDetails'
-import CustomizableClientForm from './pages/Settings/CustomizableClientForm'
-import HomePageMasterSettings from './pages/admin/HomePageMasterSettings'
-import FileManagementPage from './pages/admin/FileManagementPage'
-import BillingInvoiceReceiptPage from './pages/admin/BillingInvoiceReceiptPage'
-import MembershipManagePage from './pages/admin/MembershipManagePage'
-import AccessManagementPage from './pages/admin/AccessManagementPage'
-import AdminAppointmentsPage from './pages/admin/AdminAppointmentsPage'
-import AdminNotificationsPage from './pages/admin/AdminNotificationsPage'
-import AdminProfilePage from './pages/admin/AdminProfilePage'
-import AdminSettingsPage from './pages/admin/AdminSettingsPage'
-
-// Staff Pages
-import StaffOverview from './pages/staff/StaffOverview'
-import StaffClientDetails from './pages/staff/StaffClientDetails'
-import StaffFileManagement from './pages/staff/StaffFileManagement'
-import StaffAppointments from './pages/staff/StaffAppointments'
-import StaffNotifications from './pages/staff/StaffNotifications'
-import StaffProfile from './pages/staff/StaffProfile'
-
-// Client Pages
-import ClientOverview from './pages/client/ClientOverview'
-import ClientFilesPage from './pages/client/ClientFilesPage'
-import ClientAppointments from './pages/client/ClientAppointments'
-import ClientNotifications from './pages/client/ClientNotifications'
-import ClientProfile from './pages/client/ClientProfile'
-import ClientMembership from './pages/client/ClientMembership'
-import ClientMembershipRequest from './pages/client/ClientMembershipRequest'
-import ClientBillingPage from './pages/client/ClientBillingPage'
-
-// Utils
 import LoadingAnimation from './components/LoadingAnimation'
-import NotFoundPage from './pages/NotFoundPage'
-import UnauthorizedPage from './pages/UnauthorizedPage'
+
+// Lazy-Loaded Secondary & Portal Pages (Code Splitting for Fast Initial Load)
+const ActDetails = lazy(() => import('./pages/Actdetails'))
+const SignIn = lazy(() => import('./pages/SignIn'))
+const AdminRoutes = lazy(() => import('./routes/AdminRoutes'))
+const StaffRoutes = lazy(() => import('./routes/StaffRoutes'))
+const ClientRoutes = lazy(() => import('./routes/ClientRoutes'))
+
+// Admin Pages (Lazy)
+const Overview = lazy(() => import('./pages/Overview'))
+const ClientDetails = lazy(() => import('./pages/ClientDetails'))
+const CustomizableClientForm = lazy(() => import('./pages/Settings/CustomizableClientForm'))
+const HomePageMasterSettings = lazy(() => import('./pages/admin/HomePageMasterSettings'))
+const FileManagementPage = lazy(() => import('./pages/admin/FileManagementPage'))
+const BillingInvoiceReceiptPage = lazy(() => import('./pages/admin/BillingInvoiceReceiptPage'))
+const TransactionHistoryPage = lazy(() => import('./pages/admin/TransactionHistoryPage'))
+const MembershipManagePage = lazy(() => import('./pages/admin/MembershipManagePage'))
+const AccessManagementPage = lazy(() => import('./pages/admin/AccessManagementPage'))
+const AdminAppointmentsPage = lazy(() => import('./pages/admin/AdminAppointmentsPage'))
+const AdminNotificationsPage = lazy(() => import('./pages/admin/AdminNotificationsPage'))
+const AdminProfilePage = lazy(() => import('./pages/admin/AdminProfilePage'))
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
+
+// Staff Pages (Lazy)
+const StaffOverview = lazy(() => import('./pages/staff/StaffOverview'))
+const StaffClientDetails = lazy(() => import('./pages/staff/StaffClientDetails'))
+const StaffFileManagement = lazy(() => import('./pages/staff/StaffFileManagement'))
+const StaffAppointments = lazy(() => import('./pages/staff/StaffAppointments'))
+const StaffNotifications = lazy(() => import('./pages/staff/StaffNotifications'))
+const StaffProfile = lazy(() => import('./pages/staff/StaffProfile'))
+
+// Client Pages (Lazy)
+const ClientOverview = lazy(() => import('./pages/client/ClientOverview'))
+const ClientFilesPage = lazy(() => import('./pages/client/ClientFilesPage'))
+const ClientAppointments = lazy(() => import('./pages/client/ClientAppointments'))
+const ClientNotifications = lazy(() => import('./pages/client/ClientNotifications'))
+const ClientProfile = lazy(() => import('./pages/client/ClientProfile'))
+const ClientMembership = lazy(() => import('./pages/client/ClientMembership'))
+const ClientMembershipRequest = lazy(() => import('./pages/client/ClientMembershipRequest'))
+const ClientBillingPage = lazy(() => import('./pages/client/ClientBillingPage'))
+
+// Utility Pages (Lazy)
+const NotFoundPage = lazy(() => import('./pages/NotFoundPage'))
+const UnauthorizedPage = lazy(() => import('./pages/UnauthorizedPage'))
 
 // Global notification provider
-import { useEffect } from 'react'
 import { Toaster } from 'react-hot-toast'
 import ThemeCustomizerModal from './components/ThemeCustomizerModal'
+import PublicBookingModal from './components/PublicBookingModal'
 import { enforceTokenExpiryCheck } from './utils/tokenHelper'
 
 function App() {
@@ -82,6 +83,7 @@ function App() {
   return (
     <>
       <ThemeCustomizerModal />
+      <PublicBookingModal />
       <Toaster
         position="top-right"
         containerStyle={{ zIndex: 9999999 }}
@@ -105,7 +107,8 @@ function App() {
         }}
       />
 
-      <Routes>
+      <Suspense fallback={<LoadingAnimation />}>
+        <Routes>
         {/* ─── PUBLIC ROUTES ──────────────────────────────────── */}
         <Route path="/" element={<HomeRoute />}>
           <Route index element={<Home />} />
@@ -126,6 +129,7 @@ function App() {
             <Route path="FileManagement" element={<FileManagementPage />} />
             <Route path="Billing" element={<BillingInvoiceReceiptPage />} />
             <Route path="InvoiceReceipt" element={<BillingInvoiceReceiptPage />} />
+            <Route path="TransactionHistory" element={<TransactionHistoryPage />} />
             <Route path="Membership" element={<MembershipManagePage />} />
             <Route path="AccessManagement" element={<AccessManagementPage />} />
             <Route path="Appointments" element={<AdminAppointmentsPage />} />
@@ -166,7 +170,8 @@ function App() {
         <Route path="/Unauthorized" element={<UnauthorizedPage />} />
         <Route path="/Loading" element={<LoadingAnimation />} />
         <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+        </Routes>
+      </Suspense>
     </>
   )
 }

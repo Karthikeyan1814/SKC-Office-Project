@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Kathiravan &amp; Co. | Modern Glass Fintech — Sample Layout 03</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --indigo: #4f46e5;
+      --cyan: #06b6d4;
+      --navy: #0f172a;
+      --muted: #475569;
+      --glass: rgba(255, 255, 255, 0.78);
+      --border: rgba(99, 102, 241, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Animated Mesh Gradient Canvas */
+    .mesh-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 18%, rgba(79, 70, 229, 0.14), transparent 36%),
+        radial-gradient(circle at 86% 12%, rgba(6, 182, 212, 0.16), transparent 34%),
+        radial-gradient(circle at 75% 78%, rgba(139, 92, 246, 0.12), transparent 40%);
+      animation: meshShift 12s ease-in-out infinite alternate;
+    }
+    @keyframes meshShift {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.06) translateY(-10px); }
+    }
+
+    header {
+      position: sticky; top: 12px; z-index: 100;
+      max-width: 1240px; margin: 12px auto 0; padding: 0 20px;
+    }
+    .nav-glass {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      border-radius: 16px;
+      padding: 12px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .logo-wrap { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); }
+    .logo-badge {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      color: #fff; font-family: 'Space Grotesk', sans-serif; font-weight: 700;
+      display: grid; place-items: center;
+    }
+    .nav-menu { display: flex; gap: 24px; }
+    .nav-menu a { text-decoration: none; color: var(--muted); font-weight: 700; font-size: 13.5px; transition: color 0.2s; }
+    .nav-menu a:hover { color: var(--indigo); }
+
+    .btn-grad {
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      color: #fff; border: none; border-radius: 11px;
+      padding: 10px 18px; font-weight: 700; font-size: 13px; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(79, 70, 229, 0.28);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-grad:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(6, 182, 212, 0.36); }
+    .btn-soft {
+      background: #eef2ff; color: var(--indigo); border: 1px solid #c7d2fe;
+      border-radius: 11px; padding: 9px 15px; font-weight: 700; font-size: 13px; cursor: pointer;
+    }
+
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 20px; position: relative; z-index: 1; }
+
+    /* Hero Split + Case Analyzer */
+    .hero {
+      padding: 56px 0 64px;
+      display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 36px; align-items: center;
+    }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #e0e7ff; color: #3730a3; padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(32px, 4vw, 50px);
+      line-height: 1.12; margin-bottom: 14px;
+    }
+    .grad-text {
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero p { color: var(--muted); font-size: 16px; margin-bottom: 24px; }
+
+    .floating-pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+    .f-pill {
+      background: var(--glass); border: 1px solid var(--border); backdrop-filter: blur(10px);
+      padding: 10px 16px; border-radius: 14px; font-size: 13px; font-weight: 700;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+      animation: gentleBob 4s ease-in-out infinite;
+    }
+    .f-pill:nth-child(2) { animation-delay: 0.7s; }
+    .f-pill:nth-child(3) { animation-delay: 1.4s; }
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    /* Interactive Notice & Audit Case Analyzer */
+    .analyzer-card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(20px);
+      border: 1px solid #e2e8f0;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: 0 24px 55px rgba(15, 23, 42, 0.1);
+    }
+    .analyzer-card h3 { font-family: 'Space Grotesk', sans-serif; font-size: 20px; margin-bottom: 6px; }
+    .analyzer-selects { display: grid; gap: 10px; margin: 16px 0; }
+    .analyzer-selects select {
+      width: 100%; padding: 11px 14px; border-radius: 12px; border: 1.5px solid #cbd5e1;
+      background: #f8fafc; font-family: inherit; font-weight: 600; font-size: 13.5px;
+    }
+    .analyzer-result {
+      background: linear-gradient(135deg, #eef2ff, #ecfeff);
+      border: 1px solid #c7d2fe;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+      font-size: 13.5px;
+    }
+    .analyzer-result strong { display: block; color: var(--indigo); margin-bottom: 4px; }
+
+    /* Sections */
+    section { padding: 64px 0; }
+    .sec-title { font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 3vw, 36px); margin-bottom: 10px; }
+    .sec-desc { color: var(--muted); max-width: 660px; margin-bottom: 30px; }
+
+    /* Search + Filter Services */
+    .filter-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .pill-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      padding: 8px 16px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+      font-weight: 700; font-size: 13px; cursor: pointer; transition: all 0.2s;
+    }
+    .pill-btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+    .search-input {
+      padding: 9px 14px; border-radius: 999px; border: 1px solid #cbd5e1; background: #fff;
+      min-width: 240px; font-family: inherit; font-size: 13px;
+    }
+
+    .services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .service-glass {
+      background: var(--glass); backdrop-filter: blur(12px);
+      border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+    }
+    .service-glass:hover {
+      transform: translateY(-4px); border-color: var(--indigo);
+      box-shadow: 0 16px 35px rgba(79, 70, 229, 0.12);
+    }
+    .srv-tag { font-size: 11px; font-weight: 800; color: var(--cyan); text-transform: uppercase; letter-spacing: 0.8px; }
+    .service-glass h4 { font-family: 'Space Grotesk', sans-serif; font-size: 18px; margin: 6px 0; }
+    .service-glass p { font-size: 13.5px; color: var(--muted); }
+
+    /* Interactive Vertical Timeline */
+    .timeline { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .tl-card {
+      background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 22px;
+      cursor: pointer; transition: all 0.25s; position: relative;
+    }
+    .tl-card.active, .tl-card:hover {
+      border-color: var(--indigo);
+      background: linear-gradient(160deg, #ffffff, #eef2ff);
+      transform: translateY(-4px);
+    }
+    .tl-num {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo), var(--cyan));
+      color: #fff; font-weight: 800; display: grid; place-items: center; margin-bottom: 12px;
+    }
+
+    /* Footer CTA Card */
+    .cta-banner {
+      background: linear-gradient(135deg, #0f172a, #312e81);
+      color: #fff; border-radius: 24px; padding: 40px;
+      display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 28px; align-items: center;
+    }
+    footer { padding: 32px 20px; text-align: center; color: var(--muted); font-size: 13px; position: relative; z-index: 1; }
+
+    .reveal { opacity: 0; transform: translateY(20px); transition: all 0.55s ease; }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 920px) {
+      .hero, .services-grid, .timeline, .cta-banner { grid-template-columns: 1fr; }
+      .nav-menu { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="mesh-bg"></div>
+
+  <header>
+    <div class="nav-glass">
+      <a href="#" class="logo-wrap">
+        <div class="logo-badge">SK</div>
+        <div>
+          <strong style="font-family:'Space Grotesk',sans-serif;font-size:17px;">Sri Kathiravan &amp; Co.</strong>
+          <div style="font-size:11px;color:#4f46e5;font-weight:700;">Tax • Audit • Compliance</div>
+        </div>
+      </a>
+      <div class="nav-menu">
+        <a href="#analyzer">Case Analyzer</a>
+        <a href="#services">Services &amp; Audit</a>
+        <a href="#timeline">Workflow</a>
+        <a href="#contact">Contact</a>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-soft" onclick="toggleLang()" id="langBtn">🌐 தமிழ்</button>
+        <button class="btn-grad" onclick="window.open('https://wa.me/918807836326','_blank')">Book Slot</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" id="analyzer">
+      <div>
+        <span class="chip">⚡ Audit-Ready &amp; Bare-Act Backed Practice</span>
+        <h1 id="h1Title">Smart <span class="grad-text">GST Litigation, Tax Audit</span> &amp; Business Compliance.</h1>
+        <p id="h1Sub">“சரியான ஆலோசனை இன்று... பாதுகாப்பான வணிகம் நாளை.” End-to-end representation for Sec 44AB Tax Audits, GSTR-9C reconciliations, SCN Replies, and APL-01 Appeals.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-grad" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp Free Case Check</button>
+          <button class="btn-soft" onclick="document.getElementById('services').scrollIntoView()">Explore 10 Services</button>
+        </div>
+        <div class="floating-pills">
+          <div class="f-pill">🏆 10+ Years Experience</div>
+          <div class="f-pill">🏢 500+ Businesses &amp; Audits</div>
+          <div class="f-pill">⚖️ 100% Statutory Precision</div>
+        </div>
+      </div>
+
+      <div class="analyzer-card">
+        <h3>Interactive Audit &amp; Notice Analyzer</h3>
+        <p style="font-size:13px;color:var(--muted);">Select your situation to view our recommended statutory action plan.</p>
+        <div class="analyzer-selects">
+          <select id="caseType" onchange="updatePlan()">
+            <option value="AUDIT_44AB">Income Tax Audit (Section 44AB / Form 3CD)</option>
+            <option value="GSTR_9C">GST Annual Audit &amp; Reconciliation (GSTR-9 / 9C)</option>
+            <option value="SCN">GST Show Cause Notice (Sec 73 / 74 / ASMT-10)</option>
+            <option value="APL01">Adverse Order — GST Appeal (APL-01)</option>
+            <option value="BANK_CMA">MSME Bank Loan / CMA Project Report</option>
+          </select>
+        </div>
+        <div class="analyzer-result" id="planResult">
+          <strong>Recommended Path: Sec 44AB Statutory Tax Audit</strong>
+          Full trial balance scrutiny, 3CD clause-by-clause audit verification, TDS/GST ledger tie-out &amp; timely e-filing.
+        </div>
+        <button class="btn-grad" style="width:100%" onclick="sendPlanWA()">Consult on This Requirement →</button>
+      </div>
+    </section>
+
+    <section id="services" class="reveal">
+      <h2 class="sec-title">Audit, Tax &amp; Litigation Services</h2>
+      <p class="sec-desc">Filter or search across all 10 specialized statutory, audit, and advisory services.</p>
+      <div class="filter-row">
+        <div class="pill-group">
+          <button class="pill-btn active" onclick="setFilter('ALL', this)">All (10)</button>
+          <button class="pill-btn" onclick="setFilter('AUDIT', this)">Audits &amp; Books</button>
+          <button class="pill-btn" onclick="setFilter('GST', this)">GST &amp; Notices</button>
+          <button class="pill-btn" onclick="setFilter('TAX', this)">Tax &amp; Banking</button>
+        </div>
+        <input class="search-input" type="text" placeholder="Search service (e.g. Audit, APL-01)..." oninput="setQuery(this.value)" />
+      </div>
+      <div class="services-grid" id="servicesGrid"></div>
+    </section>
+
+    <section id="timeline" class="reveal">
+      <h2 class="sec-title">4-Step Resolution Workflow</h2>
+      <p class="sec-desc">Click any stage to inspect deliverables and turnaround commitments.</p>
+      <div class="timeline">
+        <div class="tl-card active" onclick="selectStep(this)"><div class="tl-num">01</div><h4>Share Notice / Ledger</h4><p style="font-size:13px;color:var(--muted);">Send your notice, order, or Tally trial balance via WhatsApp or Email.</p></div>
+        <div class="tl-card" onclick="selectStep(this)"><div class="tl-num">02</div><h4>Free Initial Audit</h4><p style="font-size:13px;color:var(--muted);">Demand-wise review, ITC 2B reconciliation &amp; limitation check.</p></div>
+        <div class="tl-card" onclick="selectStep(this)"><div class="tl-num">03</div><h4>Bare-Act Drafting</h4><p style="font-size:13px;color:var(--muted);">Preparation of reply, audit report, or APL-01 grounds with case law.</p></div>
+        <div class="tl-card" onclick="selectStep(this)"><div class="tl-num">04</div><h4>Filing &amp; Hearing</h4><p style="font-size:13px;color:var(--muted);">Portal filing, personal hearing advocacy &amp; tracking until closure.</p></div>
+      </div>
+    </section>
+
+    <section id="contact" class="reveal">
+      <div class="cta-banner">
+        <div>
+          <h2 style="font-family:'Space Grotesk',sans-serif;font-size:30px;margin-bottom:10px;">Ready for Stress-Free Audit &amp; Tax Defense?</h2>
+          <p style="color:#cbd5e1;font-size:14.5px;margin-bottom:16px;">Vel Murugan (Tax | Audit | Advisory) • Sri Kathiravan &amp; Co., KKP Complex, Salem Main Road, Old Post Office, 2nd Floor, Jalakandapuram - 636501, Salem, TN.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-grad" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp: +91 8807836326</button>
+            <button class="btn-soft" onclick="location.href='mailto:info@skctaxconsultants.com'">info@skctaxconsultants.com</button>
+          </div>
+        </div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:16px;padding:22px;border:1px solid rgba(255,255,255,0.14);">
+          <strong style="display:block;color:#67e8f9;margin-bottom:8px;">Free Initial Case Triage</strong>
+          <p style="font-size:13px;color:#e2e8f0;">Share your GST notice or audit requirement today for a clear statutory roadmap with zero upfront obligation.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Sri Kathiravan &amp; Co. • Sample Layout 03: Modern Glass Fintech</footer>
+
+  <script>
+    const PLANS = {
+      AUDIT_44AB: ["Recommended Path: Sec 44AB Statutory Tax Audit", "Full trial balance scrutiny, Form 3CA/3CB-3CD clause verification, TDS/GST ledger tie-out & timely e-filing."],
+      GSTR_9C: ["Recommended Path: GSTR-9 & 9C Reconciliation Audit", "Turnover, outward tax, GSTR-2B ITC matching, Rule 36(4) verification & certified 9C reconciliation statement."],
+      SCN: ["Recommended Path: Bare-Act SCN / ASMT-10 Defense", "Section 73/74 statutory defense, DRC-06 reply drafting, circular & High Court precedent citations + hearing prep."],
+      APL01: ["Recommended Path: APL-01 First Appellate Filing", "Statement of Facts, Grounds of Appeal, Sec 107(6) pre-deposit check & online filing within Rule 108 window."],
+      BANK_CMA: ["Recommended Path: CMA Data & Loan Audit Pack", "Bank-compliant CMA projections, working capital assessment & audited balance sheet documentation for MSMEs."]
+    };
+    function updatePlan() {
+      const val = document.getElementById("caseType").value;
+      const [t, d] = PLANS[val];
+      document.getElementById("planResult").innerHTML = `<strong>${t}</strong>${d}`;
+    }
+    function sendPlanWA() {
+      const txt = document.getElementById("caseType").selectedOptions[0].text;
+      window.open(`https://wa.me/918807836326?text=${encodeURIComponent("Hello Sri Kathiravan & Co., I need help with: " + txt)}`, "_blank");
+    }
+
+    const DATA = [
+      { cat: "GST", tag: "Registration", title: "GST Registration", desc: "Regular, Composition, Casual, Export & ISD registrations completed online." },
+      { cat: "GST", tag: "Returns", title: "GST Return Filing", desc: "GSTR-1, 3B, 9, CMP-08 & ITC-04 filed accurately on schedule." },
+      { cat: "GST", tag: "Litigation", title: "GST Notice Reply", desc: "Section 73/74 SCN, ASMT-10, DRC-01/01A replies backed by case law." },
+      { cat: "GST", tag: "Appeals", title: "GST Appeal (APL-01)", desc: "First appellate authority representation with Sec 107(6) pre-deposit precision." },
+      { cat: "GST", tag: "Detention", title: "E-Way Bill Issues", desc: "Section 129/130 detention cases, MOV-07 replies & penalty mitigation." },
+      { cat: "TAX", tag: "Direct Tax", title: "Income Tax Filing (ITR)", desc: "ITR-1 to ITR-7 for salaried, traders & MSMEs with tax planning." },
+      { cat: "TAX", tag: "Refunds", title: "Income Tax Refund & 143(1)", desc: "Pending refund tracking, Sec 154 rectification & intimation responses." },
+      { cat: "TAX", tag: "Finance", title: "Banking & CMA Consultancy", desc: "Project reports, CMA data & working capital loan packs." },
+      { cat: "AUDIT", tag: "Assurance", title: "Statutory & GST Audit (44AB & 9C)", desc: "Form 3CD Tax Audits, GSTR-9C reconciliation & books-to-returns tie-outs." },
+      { cat: "AUDIT", tag: "Internal Audit", title: "Stock Audit & Tally Bookkeeping", desc: "Inventory verification, monthly Tally books & practical staff GST training." }
+    ];
+    let curCat = "ALL", curQ = "";
+    function renderGrid() {
+      const items = DATA.filter(x => (curCat === "ALL" || x.cat === curCat) && (!curQ || x.title.toLowerCase().includes(curQ) || x.desc.toLowerCase().includes(curQ)));
+      document.getElementById("servicesGrid").innerHTML = items.map(s => `
+        <div class="service-glass">
+          <span class="srv-tag">${s.tag}</span>
+          <h4>${s.title}</h4>
+          <p>${s.desc}</p>
+        </div>
+      `).join("");
+    }
+    function setFilter(c, btn) {
+      curCat = c;
+      document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderGrid();
+    }
+    function setQuery(q) { curQ = q.toLowerCase(); renderGrid(); }
+    renderGrid();
+
+    function selectStep(el) {
+      document.querySelectorAll(".tl-card").forEach(c => c.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    let ta = false;
+    function toggleLang() {
+      ta = !ta;
+      document.getElementById("langBtn").textContent = ta ? "🌐 English" : "🌐 தமிழ்";
+      document.getElementById("h1Title").innerHTML = ta
+        ? `நம்பகமான <span class="grad-text">வரி தணிக்கை, ஜிஎஸ்டி நோட்டீஸ் பதில்</span> &amp; மேல்முறையீடு.`
+        : `Smart <span class="grad-text">GST Litigation, Tax Audit</span> &amp; Business Compliance.`;
+    }
+
+    const obs = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && e.target.classList.add("in")), { threshold: 0.1 });
+    document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+  </script>
+</body>
+</html>

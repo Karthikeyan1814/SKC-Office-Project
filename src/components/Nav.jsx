@@ -1,23 +1,28 @@
 import "../styles/Nav.css";
-import { NavLink, Link } from "react-router-dom";
+import { NavLink, Link, useNavigate, useLocation } from "react-router-dom";
 import { useState } from "react";
 import { HiBars3, HiXMark } from "react-icons/hi2";
 import { HiOutlineSwatch } from "react-icons/hi2";
 import { HashLink } from "react-router-hash-link";
 import { useUniversalTheme } from "../context/ThemeContext";
+import { handleConsultationNavigation } from "../utils/bookingHelper";
+import { getAuthRole } from "../utils/tokenHelper";
 
-export default function Nav() {
+export default function Nav({ isTamil = false, setIsTamil }) {
+    const navigate = useNavigate();
+    const location = useLocation();
+    const isHomePage = location.pathname === "/";
     const { setIsThemeModalOpen } = useUniversalTheme();
     const [open, setOpen] = useState(false);
     const [current ,setCurrent]=useState("admin");
-    const role = typeof window !== "undefined" ? localStorage.getItem("skc-role") : null;
+    const role = getAuthRole();
     const isAdmin = role === "ADMIN";
 
     return (
         <nav className="nav-container">
 
             <section className="nav-main-section">
-                <img src="/skc-sub-logo.png" alt="Logo" />
+                <img  style={{}} src="/skc-sub-logo.svg" alt="Logo" />
                 <h2>Sri Kathiravan & Co.,</h2>
             </section>
 
@@ -59,13 +64,13 @@ export default function Nav() {
                     style={{ cursor: "pointer", color: "goldenrod", fontWeight: "700" }}
                     onClick={() => {
                         setOpen(false);
-                        window.dispatchEvent(new CustomEvent("open-public-booking"));
+                        handleConsultationNavigation(navigate);
                     }}
                 >
                     Book Call
                 </li>
 
-                {isAdmin && (
+                {/* {isAdmin && (
                     <li
                         style={{ cursor: "pointer", color: "var(--gold, #f59e0b)", fontWeight: "700" }}
                         onClick={() => {
@@ -76,6 +81,26 @@ export default function Nav() {
                     >
                         🎨 Theme Colors (Admin)
                     </li>
+                )} */}
+
+                {isHomePage && setIsTamil && (
+                    <div className="home-translator-wrap mobile-btn">
+                        <button
+                            type="button"
+                            className={`home-translator-btn ${isTamil ? "active-tamil" : ""}`}
+                            onClick={() => {
+                                setIsTamil((prev) => !prev);
+                                setOpen(false);
+                            }}
+                            title={isTamil ? "Click to switch to Default" : "Click to translate Home content into தமிழ்"}
+                            id="home-tamil-translator-btn-mobile"
+                        >
+                            <span style={{ fontSize: "16px" }}>🌐</span>
+                            <span>
+                                {isTamil ? "தமிழ் (இயங்குகிறது) • Switch to Default" : "Translate Home to தமிழ் (Tamil)"}
+                            </span>
+                        </button>
+                    </div>
                 )}
 
                 <NavLink to={"/SignIn"} onClick={() => setOpen(false)}>
@@ -86,8 +111,8 @@ export default function Nav() {
 
             </ul>
 
-            <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-                {isAdmin && (
+            <div className="nav-right-actions" style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                {/* {isAdmin && (
                     <button
                         className="theme-nav-btn desktop-btn"
                         onClick={() => setIsThemeModalOpen(true)}
@@ -95,6 +120,23 @@ export default function Nav() {
                     >
                         <HiOutlineSwatch size={19} />
                     </button>
+                )} */}
+
+                {isHomePage && setIsTamil && (
+                    <div className="home-translator-wrap desktop-btn">
+                        <button
+                            type="button"
+                            className={`home-translator-btn ${isTamil ? "active-tamil" : ""}`}
+                            onClick={() => setIsTamil((prev) => !prev)}
+                            title={isTamil ? "Click to switch to Default" : "Click to translate Home content into தமிழ்"}
+                            id="home-tamil-translator-btn"
+                        >
+                            <span style={{ fontSize: "16px" }}>🌐</span>
+                            <span>
+                                {isTamil ? "தமிழ் (இயங்குகிறது) • Switch to Default" : "Translate Home to தமிழ் (Tamil)"}
+                            </span>
+                        </button>
+                    </div>
                 )}
 
                 <NavLink to={"/SignIn"}>

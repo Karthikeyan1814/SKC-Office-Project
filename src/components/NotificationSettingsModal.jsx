@@ -28,6 +28,7 @@ import {
   setBrowserNotificationEnabled,
   sendBrowserNotification,
 } from "../utils/notificationSound";
+import { getAuthRole } from "../utils/tokenHelper";
 
 export default function NotificationSettingsModal({ isOpen, onClose }) {
   const [soundOn, setSoundOn] = useState(true);
@@ -134,7 +135,7 @@ export default function NotificationSettingsModal({ isOpen, onClose }) {
     toast.success("Test notification sent to your desktop!");
   };
 
-  const role = localStorage.getItem("skc-role") || "USER";
+  const role = getAuthRole() || "USER";
 
   const modalContent = (
     <div className="notif-settings-overlay" onClick={onClose}>

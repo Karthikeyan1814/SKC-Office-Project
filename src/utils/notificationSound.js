@@ -290,8 +290,8 @@ export const sendBrowserNotification = (title, options = {}) => {
   try {
     const notification = new Notification(title || "Sri Kathiravan & Co.", {
       body: options.body || "You have a new update in the portal.",
-      icon: options.icon || "/skc-sub-logo.png",
-      badge: "/skc-sub-logo.png",
+      icon: options.icon || "/skc-sub-logo.svg",
+      badge: "/skc-sub-logo.svg",
       tag: options.tag || "skc-portal-alert",
       renotify: true,
       silent: true, // We handle our own pleasant audio chime

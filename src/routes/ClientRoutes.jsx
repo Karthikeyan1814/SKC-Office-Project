@@ -12,8 +12,8 @@ export default function ClientRoutes() {
   const navigate = useNavigate();
   const location = useLocation();
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [isTempPass, setIsTempPass] = useState(false);
-  const [showModal, setShowModal] = useState(false);
+  const [isTempPass, setIsTempPass] = useState(() => localStorage.getItem("skc-temppass") === "true");
+  const [showModal, setShowModal] = useState(() => localStorage.getItem("skc-temppass") === "true");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
@@ -21,12 +21,6 @@ export default function ClientRoutes() {
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
-    const temp = localStorage.getItem("skc-temppass");
-    if (temp === "true") {
-      setIsTempPass(true);
-      setShowModal(true);
-    }
-
     // Verify client active status
     api.get("/Client/Status")
       .then((res) => {
@@ -49,8 +43,8 @@ export default function ClientRoutes() {
 
   const handleChangePassword = async (e) => {
     e.preventDefault();
-    if (!newPassword || newPassword.length < 4) {
-      toast.error("Password must be at least 4 characters");
+    if (!newPassword || newPassword.length < 8) {
+      toast.error("Password must be at least 8 characters");
       return;
     }
     if (newPassword !== confirmPassword) {
@@ -174,7 +168,7 @@ export default function ClientRoutes() {
                   <input
                     type={showNewPassword ? "text" : "password"}
                     required
-                    placeholder="Enter new secure password (min 4 chars)"
+                    placeholder="Enter new secure password (min 8 chars)"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     style={{

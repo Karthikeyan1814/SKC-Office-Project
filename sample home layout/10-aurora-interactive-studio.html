@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Kathiravan &amp; Co. | Kinetic Boutique Advisory — Sample Layout 10</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --pearl: #faf9ff;
+      --indigo: #1e1b4b;
+      --violet: #6d28d9;
+      --coral: #f97316;
+      --muted: #52526b;
+      --border: #e5e0f5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--pearl); color: var(--indigo); line-height: 1.6; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(250, 249, 255, 0.9); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav { max-width: 1220px; margin: 0 auto; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--indigo); }
+    .dot-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background: linear-gradient(135deg, var(--violet), var(--coral));
+      color: #fff; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 800;
+      display: grid; place-items: center;
+    }
+    nav { display: flex; gap: 24px; }
+    nav a { text-decoration: none; color: var(--muted); font-weight: 600; font-size: 13.5px; }
+    nav a:hover { color: var(--violet); }
+    .btn-kinetic {
+      background: linear-gradient(135deg, var(--violet), #4f46e5); color: #fff;
+      border: none; border-radius: 999px; padding: 10px 20px; font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s;
+    }
+    .btn-kinetic:hover { transform: translateY(-3px) scale(1.02); box-shadow: 0 10px 24px rgba(109, 40, 217, 0.3); }
+    .btn-coral {
+      background: var(--coral); color: #fff; border: none; border-radius: 999px;
+      padding: 10px 20px; font-weight: 700; font-size: 13px; cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .btn-coral:hover { transform: translateY(-2px); }
+
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+
+    /* Hero */
+    .hero { padding: 68px 0 56px; display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 999px;
+      background: #ede9fe; color: var(--violet); font-size: 12px; font-weight: 700; margin-bottom: 16px;
+    }
+    .hero h1 { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(32px, 4.4vw, 54px); line-height: 1.08; margin-bottom: 14px; }
+    .hero p { color: var(--muted); font-size: 16px; margin-bottom: 24px; }
+
+    /* Interactive Expanding Audit Cards */
+    .kinetic-stack { display: flex; flex-direction: column; gap: 12px; }
+    .k-card {
+      background: #fff; border: 1.5px solid var(--border); border-radius: 18px; padding: 18px 22px;
+      cursor: pointer; transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .k-card.open {
+      background: var(--indigo); color: #fff; border-color: var(--indigo);
+      box-shadow: 0 18px 36px rgba(30, 27, 75, 0.22);
+      transform: scale(1.02);
+    }
+    .k-head { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 15.5px; }
+    .k-body { font-size: 13px; margin-top: 8px; opacity: 0.85; display: none; }
+    .k-card.open .k-body { display: block; }
+
+    /* Metrics Band */
+    .stat-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0 56px;
+    }
+    .stat-pill {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 20px; text-align: center;
+      transition: transform 0.25s;
+    }
+    .stat-pill:hover { transform: translateY(-4px); border-color: var(--violet); }
+    .stat-pill strong { font-family: 'Bricolage Grotesque', sans-serif; font-size: 30px; color: var(--violet); display: block; }
+    .stat-pill span { font-size: 12.5px; color: var(--muted); }
+
+    /* Services Bento */
+    section { padding: 56px 0; }
+    .sec-title { font-family: 'Bricolage Grotesque', sans-serif; font-size: clamp(26px, 3.2vw, 38px); margin-bottom: 10px; }
+    .bento-10 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 24px; }
+    .b-tile {
+      background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+      transition: all 0.25s;
+    }
+    .b-tile:hover { border-color: var(--coral); transform: translateY(-4px); box-shadow: 0 12px 26px rgba(249, 115, 22, 0.1); }
+    .b-tile span { font-size: 11px; font-weight: 800; color: var(--coral); letter-spacing: 0.8px; }
+    .b-tile h4 { font-size: 17px; margin: 4px 0 6px; }
+    .b-tile p { font-size: 13.5px; color: var(--muted); }
+
+    /* Interactive Statutory FAQ */
+    .faq-grid { display: grid; gap: 10px; margin-top: 22px; }
+    .faq-item {
+      background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 18px 22px; cursor: pointer;
+    }
+    .faq-q { display: flex; justify-content: space-between; font-weight: 700; font-size: 15px; }
+    .faq-a { margin-top: 10px; font-size: 13.5px; color: var(--muted); display: none; }
+    .faq-item.open .faq-a { display: block; }
+
+    footer {
+      background: var(--indigo); color: #e0e7ff; padding: 36px 24px; text-align: center; margin-top: 40px;
+      border-radius: 28px 28px 0 0; font-size: 13.5px;
+    }
+
+    @media (max-width: 900px) {
+      .hero, .bento-10 { grid-template-columns: 1fr; }
+      .stat-strip { grid-template-columns: repeat(2, 1fr); }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a href="#" class="brand">
+        <div class="dot-logo">SK</div>
+        <div><strong style="font-family:'Bricolage Grotesque',sans-serif;font-size:18px;">Sri Kathiravan &amp; Co.</strong><div style="font-size:11px;color:var(--violet);font-weight:700;">Tax • Audit • Advisory</div></div>
+      </a>
+      <nav>
+        <a href="#services">Services</a>
+        <a href="#faq">Audit FAQ</a>
+        <a href="#contact">Salem Office</a>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <button class="btn-kinetic" style="background:#ede9fe;color:var(--violet);" onclick="toggleTa()" id="tBtn">தமிழ்</button>
+        <button class="btn-coral" onclick="window.open('https://wa.me/918807836326','_blank')">Book Consultation</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <span class="pill">✨ Bare-Act Rooted Tax &amp; Audit Specialists</span>
+        <h1 id="heroTitle">Modern Tax Audits, Notice Defense &amp; GST Appeals Made Clear.</h1>
+        <p id="heroSub">“சரியான ஆலோசனை இன்று... பாதுகாப்பான வணிகம் நாளை.” End-to-end representation for Sec 44AB Tax Audits, GSTR-9C reconciliations, SCN Replies, and APL-01 Appeals.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <button class="btn-kinetic" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp Free Notice Review</button>
+          <button class="btn-coral" onclick="location.href='tel:+918807836326'">Call +91 8807836326</button>
+        </div>
+      </div>
+
+      <div class="kinetic-stack">
+        <div class="k-card open" onclick="openK(this)">
+          <div class="k-head"><span>📊 Statutory &amp; Tax Audit (Sec 44AB / 9C)</span><span>▾</span></div>
+          <div class="k-body">Form 3CA/3CB-3CD certification, GSTR-9C books-to-returns reconciliation, MSME 43B(h) &amp; stock audits.</div>
+        </div>
+        <div class="k-card" onclick="openK(this)">
+          <div class="k-head"><span>⚖️ GST Notice Reply (Sec 73 / 74 / ASMT-10)</span><span>▾</span></div>
+          <div class="k-body">Bare-act legal drafting for SCNs, DRC-01/01A, Rule 86A ITC blocking &amp; personal hearing appearances.</div>
+        </div>
+        <div class="k-card" onclick="openK(this)">
+          <div class="k-head"><span>🏛️ GST Appeal Filing (APL-01)</span><span>▾</span></div>
+          <div class="k-body">Statement of Facts, legal grounds supported by court judgments, Sec 107(6) pre-deposit &amp; stay petitions.</div>
+        </div>
+        <div class="k-card" onclick="openK(this)">
+          <div class="k-head"><span>🏦 Banking CMA &amp; MSME Loan Advisory</span><span>▾</span></div>
+          <div class="k-body">Bank-ready CMA projections, working capital &amp; term loan project reports for growing businesses.</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="stat-strip">
+      <div class="stat-pill"><strong>10+</strong><span>Years Practice</span></div>
+      <div class="stat-pill"><strong>500+</strong><span>Clients &amp; Audits</span></div>
+      <div class="stat-pill"><strong>100%</strong><span>Legally Verified</span></div>
+      <div class="stat-pill"><strong>24 / 7</strong><span>Notice Desk</span></div>
+    </div>
+
+    <section id="services">
+      <h2 class="sec-title">All 10 Advisory &amp; Audit Services</h2>
+      <div class="bento-10">
+        <div class="b-tile"><span>01 / GST</span><h4>GST Registration</h4><p>Regular, Composition, Casual, Export &amp; ISD registrations online.</p></div>
+        <div class="b-tile"><span>02 / RETURNS</span><h4>GST Return Filing</h4><p>GSTR-1, 3B, 9, CMP-08 &amp; ITC-04 timely filings.</p></div>
+        <div class="b-tile"><span>03 / NOTICES</span><h4>GST Notice Reply</h4><p>SCN, ASMT-10, DRC-01 &amp; Rule 86A defense backed by case law.</p></div>
+        <div class="b-tile"><span>04 / APPEALS</span><h4>GST Appeal (APL-01)</h4><p>First Appellate Authority filings &amp; Sec 107(6) pre-deposit checks.</p></div>
+        <div class="b-tile"><span>05 / TRANSIT</span><h4>E-Way Bill Issues</h4><p>Sec 129/130 detention defense, MOV-07 replies &amp; penalty reduction.</p></div>
+        <div class="b-tile"><span>06 / DIRECT TAX</span><h4>Income Tax Filing (ITR-1 to 7)</h4><p>Salaried, business, capital gains &amp; tax optimization.</p></div>
+        <div class="b-tile"><span>07 / REFUNDS</span><h4>Income Tax Refund &amp; 143(1)</h4><p>Pending refund tracking &amp; Sec 154 rectification responses.</p></div>
+        <div class="b-tile"><span>08 / BANKING</span><h4>Banking &amp; CMA Reports</h4><p>Project reports, CMA data &amp; MSME loan documentation.</p></div>
+        <div class="b-tile"><span>09 / AUDIT</span><h4>Statutory &amp; GSTR-9C Audit</h4><p>Sec 44AB tax audits, Form 3CD &amp; GSTR-2B ITC reconciliation.</p></div>
+        <div class="b-tile"><span>10 / TRAINING</span><h4>Tally Bookkeeping &amp; GST Training</h4><p>Internal stock audits, monthly Tally books &amp; staff GST training.</p></div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <h2 class="sec-title">Quick Statutory &amp; Audit FAQ</h2>
+      <div class="faq-grid">
+        <div class="faq-item open" onclick="this.classList.toggle('open')">
+          <div class="faq-q"><span>How quickly should I respond to a GST SCN or ASMT-10 notice?</span><span>+</span></div>
+          <div class="faq-a">Statutory windows are typically 7 to 30 days. Share the notice copy immediately on WhatsApp (+91 8807836326) for a free initial review before the deadline lapses.</div>
+        </div>
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+          <div class="faq-q"><span>What is the time limit for filing a GST Appeal (APL-01)?</span><span>+</span></div>
+          <div class="faq-a">Under Section 107 &amp; Rule 108, an appeal must be filed within 3 months from communication of the order (condonable by 1 month) with mandatory 10% disputed tax pre-deposit.</div>
+        </div>
+        <div class="faq-item" onclick="this.classList.toggle('open')">
+          <div class="faq-q"><span>Do you handle both Sec 44AB Tax Audits and GSTR-9C together?</span><span>+</span></div>
+          <div class="faq-a">Yes. Reconciling your Income Tax Audit (Form 3CD) and GST Audit (GSTR-9C) together prevents cross-departmental turnover or ITC mismatch notices.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <strong style="font-size:17px;">Sri Kathiravan &amp; Co. • Vel Murugan (Tax | Audit | Advisory)</strong><br />
+    KKP Complex, Salem Main Road, Old Post Office, 2nd Floor, Jalakandapuram - 636501, Salem, Tamil Nadu.<br />
+    📞 +91 8807836326 • ✉️ info@skctaxconsultants.com • Sample Layout 10: Kinetic Boutique Advisory
+  </footer>
+
+  <script>
+    function openK(el) {
+      document.querySelectorAll(".k-card").forEach(c => c.classList.remove("open"));
+      el.classList.add("open");
+    }
+    let ta = false;
+    function toggleTa() {
+      ta = !ta;
+      document.getElementById("tBtn").textContent = ta ? "EN" : "தமிழ்";
+      document.getElementById("heroTitle").textContent = ta
+        ? "நவீன வரி தணிக்கை, நோட்டீஸ் தற்காப்பு & ஜிஎஸ்டி மேல்முறையீடு."
+        : "Modern Tax Audits, Notice Defense & GST Appeals Made Clear.";
+    }
+  </script>
+</body>
+</html>

@@ -1,14 +1,16 @@
+import { useState } from "react"
 import Nav from "../components/Nav"
-import Home from "../pages/Home"
 import Footer from "../components/Footer"
 import { Outlet } from "react-router-dom"
-import ThemeCustomizer from "../hook/ThemeCustomizer"
+
 export default function HomeRoute(){
+    const [isTamil, setIsTamil] = useState(false);
+
     return(
         <div>
-            <Nav />
+            <Nav isTamil={isTamil} setIsTamil={setIsTamil} />
 
-           <Outlet />
+            <Outlet context={{ isTamil, setIsTamil }} />
             <Footer></Footer>
         </div>
     )

@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Kathiravan &amp; Co. | Royal Sovereign Dark — Sample Layout 01</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #060710;
+      --bg-surface: #0d1020;
+      --bg-card: rgba(19, 23, 42, 0.78);
+      --gold: #e5b84b;
+      --gold-bright: #fde68a;
+      --gold-dim: rgba(229, 184, 75, 0.22);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(229, 184, 75, 0.2);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* Ambient Animated Orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.35;
+      animation: orbFloat 14s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 520px; height: 520px; background: radial-gradient(circle, #7c3aed, transparent); top: -120px; left: -120px; }
+    .orb-2 { width: 460px; height: 460px; background: radial-gradient(circle, #d97706, transparent); bottom: 10%; right: -100px; animation-delay: -5s; }
+    @keyframes orbFloat {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(40px, 35px) scale(1.12); }
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(6, 7, 16, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-crest {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fde68a, #b45309);
+      color: #060710;
+      display: grid;
+      place-items: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 16px;
+      box-shadow: 0 4px 18px rgba(229, 184, 75, 0.35);
+    }
+    .brand-title { font-family: 'Cinzel', serif; font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
+    .brand-sub { font-size: 11px; color: var(--gold); letter-spacing: 1.5px; text-transform: uppercase; display: block; }
+
+    nav { display: flex; align-items: center; gap: 26px; }
+    nav a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      position: relative;
+      transition: color 0.2s;
+    }
+    nav a:hover { color: var(--gold-bright); }
+    nav a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: -4px;
+      width: 0; height: 2px;
+      background: var(--gold);
+      transition: width 0.25s;
+    }
+    nav a:hover::after { width: 100%; }
+
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .btn-lang {
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-lang:hover, .btn-lang.active { background: var(--gold); color: #060710; }
+    .btn-gold {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #fde68a 0%, #d97706 100%);
+      color: #060710;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(217, 119, 6, 0.35);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(229, 184, 75, 0.5); }
+
+    /* Sections */
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+    section { padding: 76px 0; }
+
+    /* Hero */
+    .hero {
+      padding-top: 64px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(229, 184, 75, 0.12);
+      border: 1px solid var(--border);
+      color: var(--gold-bright);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(30px, 4.2vw, 50px);
+      line-height: 1.18;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, #ffffff 30%, #fde68a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-tamil {
+      font-size: 17px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+    .hero p { color: var(--text-muted); font-size: 15.5px; max-width: 600px; margin-bottom: 24px; }
+    .hero-cta-row { display: flex; flex-wrap: wrap; gap: 14px; margin-bottom: 32px; }
+    .btn-outline {
+      padding: 11px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { border-color: var(--gold); color: var(--gold-bright); background: rgba(229, 184, 75, 0.08); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 14px;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .stat-card:hover { transform: translateY(-4px); border-color: var(--gold); }
+    .stat-card strong { display: block; font-size: 22px; color: var(--gold-bright); font-family: 'Cinzel', serif; }
+    .stat-card span { font-size: 11.5px; color: var(--text-muted); }
+
+    /* Interactive 3D Audit Scorecard Panel */
+    .sovereign-panel {
+      background: linear-gradient(160deg, rgba(22, 27, 50, 0.92), rgba(10, 12, 26, 0.96));
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 30px;
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55);
+      transform-style: preserve-3d;
+      transition: transform 0.15s ease-out;
+      position: relative;
+    }
+    .ring-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 20px;
+    }
+    .audit-ring {
+      width: 78px; height: 78px;
+      border-radius: 50%;
+      background: conic-gradient(var(--gold) calc(var(--pct, 92) * 1%), rgba(255,255,255,0.08) 0);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: --pct 0.6s ease;
+    }
+    .audit-ring-inner {
+      width: 62px; height: 62px;
+      border-radius: 50%;
+      background: #0d1020;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--gold-bright);
+      font-size: 15px;
+    }
+    .checklist-toggle {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+    .check-item.checked {
+      background: rgba(229, 184, 75, 0.12);
+      border-color: var(--gold);
+      color: var(--gold-bright);
+    }
+
+    /* Marquee */
+    .marquee {
+      background: rgba(229, 184, 75, 0.08);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+      overflow: hidden;
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      gap: 40px;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    .marquee-item { color: var(--gold-bright); font-weight: 700; font-size: 13.5px; white-space: nowrap; }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Section Headings */
+    .sec-head { margin-bottom: 36px; }
+    .sec-kicker { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 1.8px; text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .sec-title { font-family: 'Cinzel', serif; font-size: clamp(24px, 3vw, 36px); margin-bottom: 10px; }
+    .sec-sub { color: var(--text-muted); max-width: 680px; font-size: 14.5px; }
+
+    /* Bento Grid (Core + Audit Practice) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 20px;
+      padding: 28px;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .bento-card:hover {
+      transform: translateY(-6px);
+      border-color: var(--gold);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .bento-tag {
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: var(--gold-dim);
+      color: var(--gold-bright);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+    .bento-card h3 { font-family: 'Cinzel', serif; font-size: 20px; color: #fff; }
+    .bento-card ul { list-style: none; display: flex; flex-direction: column; gap: 8px; margin-top: 6px; }
+    .bento-card li { font-size: 13.5px; color: #cbd5e1; padding-left: 18px; position: relative; }
+    .bento-card li::before { content: "◆"; position: absolute; left: 0; color: var(--gold); font-size: 10px; top: 3px; }
+
+    /* 10 Services Interactive Grid */
+    .service-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+    .srv-tab {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .srv-tab.active, .srv-tab:hover { background: var(--gold); color: #060710; border-color: var(--gold); }
+    .srv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .srv-card {
+      background: rgba(15, 18, 34, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 22px;
+      transition: all 0.25s;
+    }
+    .srv-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+    .srv-num { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+    .srv-card h4 { font-size: 17px; margin: 6px 0; color: #fff; }
+    .srv-card p { font-size: 13.5px; color: var(--text-muted); }
+
+    /* Process */
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+    .proc-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-top: 3px solid var(--gold);
+      border-radius: 16px;
+      padding: 24px;
+      transition: transform 0.25s;
+    }
+    .proc-card:hover { transform: translateY(-5px); }
+    .proc-step { font-family: 'Cinzel', serif; font-size: 28px; font-weight: 800; color: var(--gold); margin-bottom: 8px; }
+    .proc-card h4 { font-size: 16px; margin-bottom: 8px; }
+    .proc-card p { font-size: 13px; color: var(--text-muted); }
+
+    /* Contact & Footer */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .contact-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .contact-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 16px;
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 13px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Reveal Animation */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(8px);
+      display: none; align-items: center; justify-content: center;
+      z-index: 999; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #101428;
+      border: 1px solid var(--gold);
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 460px;
+      width: 100%;
+    }
+    .modal-box input, .modal-box select, .modal-box textarea {
+      width: 100%; padding: 10px 12px; margin-top: 6px; margin-bottom: 12px;
+      border-radius: 10px; border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.05); color: #fff; font-family: inherit;
+    }
+
+    @media (max-width: 960px) {
+      .hero, .bento-grid, .contact-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .srv-grid { grid-template-columns: 1fr; }
+      .process-grid { grid-template-columns: repeat(2, 1fr); }
+      nav { display: none; }
+    }
+    @media (max-width: 520px) {
+      .process-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <header>
+    <div class="nav-wrap">
+      <a href="#" class="brand">
+        <div class="brand-crest">SKC</div>
+        <div>
+          <span class="brand-title">Sri Kathiravan &amp; Co.</span>
+          <span class="brand-sub">Tax • Audit • Litigation</span>
+        </div>
+      </a>
+      <nav>
+        <a href="#practice">Core &amp; Audit</a>
+        <a href="#services">All Services</a>
+        <a href="#process">Process</a>
+        <a href="#contact">Office</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn-lang" id="langToggle" onclick="toggleLang()">🌐 தமிழ் / EN</button>
+        <button class="btn-gold" onclick="openModal()">Book Consultation</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="reveal visible">
+        <span class="hero-pill">⚖️ Chartered Tax Advisory &amp; Audit Command</span>
+        <h1 data-en="Your Business. Our Statutory &amp; Audit Authority." data-ta="உங்கள் வணிகம்... எங்கள் வரி &amp; தணிக்கை நிபுணத்துவம்.">
+          Your Business. Our Statutory &amp; Audit Authority.
+        </h1>
+        <div class="hero-tamil">“சரியான ஆலோசனை இன்று... பாதுகாப்பான வணிகம் நாளை.”</div>
+        <p data-en="From statutory Tax Audits u/s 44AB and GSTR-9C reconciliations to high-stakes Section 73/74 Show Cause Notice defense and APL-01 appellate litigation across Tamil Nadu."
+           data-ta="பிரிவு 44AB வருமான வரி தணிக்கை மற்றும் GSTR-9C சரிபார்ப்பு முதல் பிரிவு 73/74 நோட்டீஸ் தற்காப்பு மற்றும் APL-01 மேல்முறையீடு வரை முழுமையான சட்டப்பூர்வ சேவை.">
+          From statutory Tax Audits u/s 44AB and GSTR-9C reconciliations to high-stakes Section 73/74 Show Cause Notice defense and APL-01 appellate litigation across Tamil Nadu.
+        </p>
+        <div class="hero-cta-row">
+          <button class="btn-gold" onclick="openModal()">Schedule Audit / Notice Review</button>
+          <button class="btn-outline" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp Advisory Desk</button>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><strong>10+</strong><span>Years Practice</span></div>
+          <div class="stat-card"><strong>500+</strong><span>Clients &amp; Audits</span></div>
+          <div class="stat-card"><strong>100%</strong><span>Bare-Act Backed</span></div>
+          <div class="stat-card"><strong>24/7</strong><span>Notice Desk</span></div>
+        </div>
+      </div>
+
+      <div class="sovereign-panel reveal visible" id="tiltCard">
+        <div class="ring-wrap">
+          <div class="audit-ring" id="auditRing" style="--pct: 75">
+            <div class="audit-ring-inner" id="ringPct">75%</div>
+          </div>
+          <div>
+            <h3 style="font-family:'Cinzel',serif;font-size:18px;color:#fde68a;">Interactive Audit Readiness</h3>
+            <p style="font-size:12.5px;color:#94a3b8;margin:4px 0 0;">Toggle your compliance checkpoints to preview audit readiness.</p>
+          </div>
+        </div>
+        <div class="checklist-toggle" id="checkList">
+          <div class="check-item checked" onclick="toggleCheck(this)"><span>✓ GSTR-2B vs Purchase Register Matched</span><span>+25%</span></div>
+          <div class="check-item checked" onclick="toggleCheck(this)"><span>✓ Books &amp; Trial Balance Finalized (Sec 44AB)</span><span>+25%</span></div>
+          <div class="check-item checked" onclick="toggleCheck(this)"><span>✓ E-Way Bill &amp; E-Invoice Reconciled</span><span>+25%</span></div>
+          <div class="check-item" onclick="toggleCheck(this)"><span>○ Pending SCN / ASMT-10 Legal Reply Drafted</span><span>+25%</span></div>
+        </div>
+        <button class="btn-gold" style="width:100%" onclick="openModal()">Request Complete Audit &amp; Compliance Check</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="marquee">
+    <div class="marquee-track">
+      <span class="marquee-item">★ Statutory &amp; Tax Audit (Sec 44AB)</span>
+      <span class="marquee-item">★ GSTR-9C Audit &amp; ITC Reconciliation</span>
+      <span class="marquee-item">★ Section 73 / 74 SCN Defense</span>
+      <span class="marquee-item">★ APL-01 First Appellate Filing</span>
+      <span class="marquee-item">★ Internal &amp; Stock Audit (MSME)</span>
+      <span class="marquee-item">★ Bank CMA &amp; Project Reports</span>
+      <span class="marquee-item">★ Statutory &amp; Tax Audit (Sec 44AB)</span>
+      <span class="marquee-item">★ GSTR-9C Audit &amp; ITC Reconciliation</span>
+      <span class="marquee-item">★ Section 73 / 74 SCN Defense</span>
+      <span class="marquee-item">★ APL-01 First Appellate Filing</span>
+      <span class="marquee-item">★ Internal &amp; Stock Audit (MSME)</span>
+      <span class="marquee-item">★ Bank CMA &amp; Project Reports</span>
+    </div>
+  </div>
+
+  <main class="container">
+    <section id="practice" class="reveal">
+      <div class="sec-head">
+        <span class="sec-kicker">Core &amp; Audit Practice</span>
+        <h2 class="sec-title">Built for Complex Audits, Notices &amp; Appeals</h2>
+        <p class="sec-sub">Every audit report, notice reply, and appellate ground is anchored in statutory sections, circulars, and verified High Court / Supreme Court rulings.</p>
+      </div>
+      <div class="bento-grid">
+        <div class="bento-card">
+          <span class="bento-tag">AUDIT &amp; ASSURANCE</span>
+          <h3>Statutory, Tax &amp; GST Audits</h3>
+          <p style="font-size:13.5px;color:#94a3b8;">End-to-end audit verification ensuring zero statutory exposure and bank-ready financial statements.</p>
+          <ul>
+            <li>Income Tax Audit u/s 44AB (Form 3CA/3CB-3CD)</li>
+            <li>GST Annual Reconciliation &amp; GSTR-9C Audit</li>
+            <li>Internal Control, Inventory &amp; Stock Audits</li>
+            <li>Bank Credit &amp; Concurrent Audit Compliance</li>
+          </ul>
+        </div>
+        <div class="bento-card">
+          <span class="bento-tag">MOST REQUIRED</span>
+          <h3>GST Notice Reply &amp; Defense</h3>
+          <p style="font-size:13.5px;color:#94a3b8;">Precision drafting for every departmental notice — zero copy-paste templates, zero casual citations.</p>
+          <ul>
+            <li>Section 73 &amp; Section 74 SCN Reply</li>
+            <li>ASMT-10 / ASMT-11 Scrutiny Drafting</li>
+            <li>DRC-01 / DRC-01A / DRC-06 Responses</li>
+            <li>ITC Denial, Rule 86A &amp; Personal Hearings</li>
+          </ul>
+        </div>
+        <div class="bento-card">
+          <span class="bento-tag">CRITICAL LITIGATION</span>
+          <h3>GST Appeal Filing (APL-01)</h3>
+          <p style="font-size:13.5px;color:#94a3b8;">Structured first appellate authority representation with pre-deposit accuracy and stay petitions.</p>
+          <ul>
+            <li>APL-01 Preparation &amp; Online Filing</li>
+            <li>Facts of Case &amp; Legal Grounds Drafting</li>
+            <li>Section 107(6) Pre-Deposit Verification</li>
+            <li>Stay Applications &amp; Tribunal Preparation</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="services" class="reveal">
+      <div class="sec-head">
+        <span class="sec-kicker">Complete Service Portfolio</span>
+        <h2 class="sec-title">10 Specialized Practice Areas Under One Roof</h2>
+      </div>
+      <div class="service-tabs">
+        <button class="srv-tab active" onclick="filterServices('ALL', this)">All Services (10)</button>
+        <button class="srv-tab" onclick="filterServices('AUDIT', this)">Audit &amp; Bookkeeping</button>
+        <button class="srv-tab" onclick="filterServices('GST', this)">GST &amp; Litigation</button>
+        <button class="srv-tab" onclick="filterServices('TAX', this)">Income Tax &amp; Banking</button>
+      </div>
+      <div class="srv-grid" id="srvGrid"></div>
+    </section>
+
+    <section id="process" class="reveal">
+      <div class="sec-head">
+        <span class="sec-kicker">Execution Framework</span>
+        <h2 class="sec-title">From Notice or Audit Trigger to Clean Closure</h2>
+      </div>
+      <div class="process-grid">
+        <div class="proc-card"><div class="proc-step">01</div><h4>Share Documents / Notice</h4><p>Send your notice copy, trial balance, or GSTIN securely via WhatsApp or Email.</p></div>
+        <div class="proc-card"><div class="proc-step">02</div><h4>Audit &amp; Legal Review</h4><p>Demand-wise statutory verification and identification of legal &amp; accounting defenses.</p></div>
+        <div class="proc-card"><div class="proc-step">03</div><h4>Drafting &amp; Certification</h4><p>Bare-act grounded replies, audit schedules, or APL-01 grounds with case law citations.</p></div>
+        <div class="proc-card"><div class="proc-step">04</div><h4>Portal Filing &amp; Hearing</h4><p>Online submission, personal hearing representation, and tracking until final order.</p></div>
+      </div>
+    </section>
+
+    <section id="contact" class="reveal">
+      <div class="contact-grid">
+        <div class="contact-card">
+          <span class="sec-kicker">Direct Desk</span>
+          <h3 style="font-family:'Cinzel',serif;font-size:24px;">Speak Directly With Our Advisory Team</h3>
+          <div class="contact-row"><div><small style="color:#94a3b8;">Helpline &amp; WhatsApp</small><br /><strong>+91 8807836326</strong></div><button class="btn-gold" onclick="window.open('https://wa.me/918807836326','_blank')">WhatsApp</button></div>
+          <div class="contact-row"><div><small style="color:#94a3b8;">Official Email</small><br /><strong>info@skctaxconsultants.com</strong></div><button class="btn-outline" onclick="location.href='mailto:info@skctaxconsultants.com'">Email</button></div>
+        </div>
+        <div class="contact-card">
+          <span class="sec-kicker">Corporate Office</span>
+          <h3 style="font-family:'Cinzel',serif;font-size:24px;">Vel Murugan — Tax | Audit | Advisory</h3>
+          <p style="color:#cbd5e1;font-size:14px;">KKP Complex, Salem Main Road,<br />Old Post Office, 2nd Floor,<br />Jalakandapuram - 636501, Salem, Tamil Nadu.</p>
+          <button class="btn-gold" onclick="openModal()">Schedule Office Visit / Video Consultation</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>&copy; 2026 Sri Kathiravan &amp; Co. • Sample Layout 01: Royal Sovereign Dark &amp; Gold</footer>
+
+  <div class="modal-backdrop" id="bookingModal" onclick="if(event.target===this)closeModal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 style="font-family:'Cinzel',serif;color:#fde68a;">Book Consultation Slot</h3>
+        <button onclick="closeModal()" style="background:none;border:none;color:#94a3b8;font-size:20px;cursor:pointer;">✕</button>
+      </div>
+      <form onsubmit="event.preventDefault();alert('Demo Inquiry Submitted for Sri Kathiravan & Co.!');closeModal();">
+        <label style="font-size:12px;color:#cbd5e1;">Full Name *</label>
+        <input type="text" required placeholder="Your Name / Business Name" />
+        <label style="font-size:12px;color:#cbd5e1;">Mobile Number *</label>
+        <input type="tel" required placeholder="+91 9876543210" />
+        <label style="font-size:12px;color:#cbd5e1;">Requirement</label>
+        <select><option>Statutory / Tax Audit (44AB)</option><option>GST Notice Reply (SCN/ASMT)</option><option>GST Appeal (APL-01)</option><option>General Advisory</option></select>
+        <button type="submit" class="btn-gold" style="width:100%;margin-top:8px;">Confirm Request</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SERVICES = [
+      { num: "01", cat: "GST", title: "GST Registration", desc: "Regular, Composition, Casual, Export & ISD registrations handled end-to-end online." },
+      { num: "02", cat: "GST", title: "GST Return Filing", desc: "GSTR-1, GSTR-3B, GSTR-9 annual return & CMP-08 filed with zero mismatch." },
+      { num: "03", cat: "GST", title: "GST Notice Reply", desc: "SCN u/s 73/74, ASMT-10, DRC-01/01A replies backed by bare acts & court judgments." },
+      { num: "04", cat: "GST", title: "GST Appeal (APL-01)", desc: "First appellate filing, Grounds of Appeal, Sec 107(6) pre-deposit & stay applications." },
+      { num: "05", cat: "GST", title: "E-Way Bill Detention", desc: "Section 129 & 130 detention defense, MOV-07 replies & penalty mitigation." },
+      { num: "06", cat: "TAX", title: "Income Tax Filing (ITR)", desc: "ITR-1 to ITR-7 for businesses, salaried & firms with strategic tax planning." },
+      { num: "07", cat: "TAX", title: "Income Tax Refund & 143(1)", desc: "Refund tracking, Sec 154 rectification & response to assessment intimations." },
+      { num: "08", cat: "TAX", title: "Banking & CMA Consultancy", desc: "CMA data, working capital project reports & term loan documentation for MSMEs." },
+      { num: "09", cat: "AUDIT", title: "Statutory & GST Audit (9C)", desc: "Sec 44AB Tax Audits, Form 3CD, GSTR-9C reconciliation & books-to-returns verification." },
+      { num: "10", cat: "AUDIT", title: "Internal Audit & Bookkeeping", desc: "Stock audits, Tally monthly bookkeeping & practical GST training for accounting teams." }
+    ];
+
+    function renderServices(cat) {
+      const list = cat === "ALL" ? SERVICES : SERVICES.filter(s => s.cat === cat);
+      document.getElementById("srvGrid").innerHTML = list.map(s => `
+        <div class="srv-card">
+          <div class="srv-num">— ${s.num} —</div>
+          <h4>${s.title}</h4>
+          <p>${s.desc}</p>
+        </div>
+      `).join("");
+    }
+    function filterServices(cat, btn) {
+      document.querySelectorAll(".srv-tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderServices(cat);
+    }
+    renderServices("ALL");
+
+    // Interactive Audit Readiness Meter
+    function toggleCheck(el) {
+      el.classList.toggle("checked");
+      const total = document.querySelectorAll("#checkList .check-item").length;
+      const done = document.querySelectorAll("#checkList .check-item.checked").length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById("auditRing").style.setProperty("--pct", pct);
+      document.getElementById("ringPct").textContent = pct + "%";
+    }
+
+    // Subtle 3D Tilt on Scorecard
+    const card = document.getElementById("tiltCard");
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `rotateY(${x * 7}deg) rotateX(${-y * 7}deg)`;
+    });
+    card.addEventListener("mouseleave", () => { card.style.transform = "rotateY(0) rotateX(0)"; });
+
+    // Scroll Reveal
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach(en => { if (en.isIntersecting) en.target.classList.add("visible"); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll(".reveal").forEach(el => obs.observe(el));
+
+    // Bilingual Toggle
+    let isTamil = false;
+    function toggleLang() {
+      isTamil = !isTamil;
+      document.getElementById("langToggle").classList.toggle("active", isTamil);
+      document.querySelectorAll("[data-en]").forEach(el => {
+        el.textContent = isTamil ? el.getAttribute("data-ta") : el.getAttribute("data-en");
+      });
+    }
+    function openModal() { document.getElementById("bookingModal").classList.add("open"); }
+    function closeModal() { document.getElementById("bookingModal").classList.remove("open"); }
+  </script>
+</body>
+</html>

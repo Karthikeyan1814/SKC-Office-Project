@@ -43,7 +43,7 @@ const TRANSLATIONS = {
         otpLabel: "6-Digit Verification Code (OTP)",
         otpPlaceholder: "Enter 6-digit OTP",
         newPasswordLabel: "New Password",
-        newPasswordPlaceholder: "Min 4 characters",
+        newPasswordPlaceholder: "Min 8 characters",
         confirmPasswordLabel: "Confirm New Password",
         confirmPasswordPlaceholder: "Re-type new password",
         resendCode: "Resend Code",
@@ -87,7 +87,7 @@ const TRANSLATIONS = {
         otpLabel: "6-இலக்க சரிபார்ப்புக் குறியீடு (OTP)",
         otpPlaceholder: "6-இலக்க OTP உள்ளிடவும்",
         newPasswordLabel: "புதிய கடவுச்சொல்",
-        newPasswordPlaceholder: "குறைந்தது 4 எழுத்துக்கள்",
+        newPasswordPlaceholder: "குறைந்தது 8 எழுத்துக்கள்",
         confirmPasswordLabel: "புதிய கடவுச்சொல்லை உறுதிப்படுத்தவும்",
         confirmPasswordPlaceholder: "புதிய கடவுச்சொல்லை மீண்டும் உள்ளிடவும்",
         resendCode: "குறியீட்டை மீண்டும் அனுப்பு",
@@ -294,8 +294,8 @@ export default function SignIn() {
             setForgotMsg({ type: "error", text: "Please enter the 6-digit OTP sent to your email." });
             return;
         }
-        if (!newPassword || newPassword.length < 4) {
-            setForgotMsg({ type: "error", text: "Password must be at least 4 characters long." });
+        if (!newPassword || newPassword.length < 8) {
+            setForgotMsg({ type: "error", text: "Password must be at least 8 characters long." });
             return;
         }
         if (newPassword !== confirmPassword) {
@@ -348,7 +348,7 @@ export default function SignIn() {
                     <h1>{t.firmName}</h1>
                     <span className="signin-portal-badge">{t.portalBadge}</span>
                     <p>{t.welcomeMsg}</p>
-                    <p>{t.consultantMsg}</p>
+                  
                 </div>
 
                 <form className="signin-right" onSubmit={handleSubmit}>
@@ -746,4 +746,4 @@ export default function SignIn() {
             )}
         </div>
     );
-}
+}

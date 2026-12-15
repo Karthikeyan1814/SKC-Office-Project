@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import api from "../../api/axiosInstance";
 import toast from "react-hot-toast";
 import "../../styles/StaffProfile.css";
+import { getAuthRole, getAuthUserName } from "../../utils/tokenHelper";
 import {
   HiOutlineUserCircle,
   HiOutlineKey,
@@ -27,11 +28,11 @@ export default function StaffProfile() {
   // Profile fields state
   const [profile, setProfile] = useState({
     id: null,
-    name: localStorage.getItem("skc-name") || "Staff Member",
+    name: getAuthUserName() || "Staff Member",
     email: "",
     mobile: "",
     designation: "Audit Officer & Client Specialist",
-    role: localStorage.getItem("skc-role") || "STAFF",
+    role: getAuthRole() || "STAFF",
     active: true,
   });
 

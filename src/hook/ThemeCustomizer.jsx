@@ -1,9 +1,10 @@
 import { useUniversalTheme } from "../context/ThemeContext";
 import { HiOutlineSwatch } from "react-icons/hi2";
+import { getAuthRole } from "../utils/tokenHelper";
 
 function ThemeCustomizer() {
     const { setIsThemeModalOpen } = useUniversalTheme();
-    const role = typeof window !== "undefined" ? localStorage.getItem("skc-role") : null;
+    const role = getAuthRole();
     if (role !== "ADMIN") return null;
 
     return (

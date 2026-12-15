@@ -1,6 +1,9 @@
 import { useState, useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { HiOutlineUserCircle, HiOutlineStar, HiOutlineSparkles, HiOutlineTrophy, HiOutlineShieldCheck, HiOutlineCalendarDays } from "react-icons/hi2";
 import api from "../../api/axiosInstance";
+import { getAuthRole, getAuthUserId, getAuthUserName } from "../../utils/tokenHelper";
+import MembershipOpeningSoonModal from "../../components/MembershipOpeningSoonModal";
 
 const PLAN_CONFIG = {
   SILVER: {
@@ -33,26 +36,45 @@ const PLAN_CONFIG = {
 };
 
 export default function ClientProfile() {
-  const name = localStorage.getItem("skc-name") || "Client";
-  const role = localStorage.getItem("skc-role") || "CLIENT";
-  const clientId = localStorage.getItem("skc-id") || "";
+  const navigate = useNavigate();
+  const name = getAuthUserName() || "Client";
+  const role = getAuthRole() || "CLIENT";
+  const clientId = getAuthUserId() || "";
 
   const [membership, setMembership] = useState(null);
+  const [membershipEnabled, setMembershipEnabled] = useState(false);
+  const [showOpeningSoonModal, setShowOpeningSoonModal] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetch = async () => {
+    const fetchProfileData = async () => {
       try {
-        const res = await api.get("/Client/Membership/Status");
-        setMembership(res.data);
-      } catch {
-        setMembership({ membershipStatus: "NONE", isActive: false });
+        const [statusRes, settingsRes] = await Promise.allSettled([
+          api.get("/Client/Membership/Status"),
+          api.get("/Public/Membership/GlobalSettings"),
+        ]);
+        if (statusRes.status === "fulfilled") {
+          setMembership(statusRes.value.data);
+        } else {
+          setMembership({ membershipStatus: "NONE", isActive: false });
+        }
+        if (settingsRes.status === "fulfilled") {
+          setMembershipEnabled(Boolean(settingsRes.value.data?.membershipEnabled));
+        }
       } finally {
         setLoading(false);
       }
     };
-    fetch();
+    fetchProfileData();
   }, []);
+
+  const handleViewMembershipPlans = () => {
+    if (membershipEnabled) {
+      navigate("/Client/Membership");
+    } else {
+      setShowOpeningSoonModal(true);
+    }
+  };
 
   const isActiveMember = membership?.isActive && membership?.membershipStatus === "MEMBER";
   const plan = membership?.membershipPlan && isActiveMember ? PLAN_CONFIG[membership.membershipPlan] || PLAN_CONFIG.SILVER : null;
@@ -283,21 +305,23 @@ export default function ClientProfile() {
             <p style={{ color: "#475569", fontSize: "13px", margin: "0 0 16px" }}>
               Unlock premium features by applying for a membership plan.
             </p>
-            <a
-              href="/membership"
+            <button
+              type="button"
+              onClick={handleViewMembershipPlans}
               style={{
                 display: "inline-block",
                 padding: "10px 24px",
                 background: "linear-gradient(135deg, var(--primary, #4f46e5), var(--primary-hover, #7c3aed))",
                 color: "#fff",
                 borderRadius: "10px",
-                textDecoration: "none",
+                border: "none",
+                cursor: "pointer",
                 fontSize: "14px",
                 fontWeight: 700,
               }}
             >
               View Membership Plans
-            </a>
+            </button>
           </div>
         )
       )}
@@ -320,6 +344,11 @@ export default function ClientProfile() {
           </div>
         </div>
       </div>
+
+      <MembershipOpeningSoonModal
+        isOpen={showOpeningSoonModal}
+        onClose={() => setShowOpeningSoonModal(false)}
+      />
     </div>
   );
 }

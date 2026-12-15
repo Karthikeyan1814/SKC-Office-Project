@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { isTokenExpired, clearUserSession } from '../utils/tokenHelper'
+import { isTokenExpired, clearUserSession, getAuthToken } from '../utils/tokenHelper'
 
 const api = axios.create({
     baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -7,7 +7,7 @@ const api = axios.create({
 })
 
 api.interceptors.request.use((config) => {
-    const token = localStorage.getItem("skc-token");
+    const token = getAuthToken();
     if (token) {
         // Pre-flight check: If 60-day token has expired client-side, auto logout immediately
         if (isTokenExpired(token)) {
@@ -26,9 +26,12 @@ api.interceptors.request.use((config) => {
 
 api.interceptors.response.use(
     (response) => {
-        // Backend indicated token expired in headers
-        if (response.headers && response.headers['x-token-expired'] === 'true') {
-            clearUserSession(true, "Session expired (60-day limit). Please sign in again.");
+        // Backend indicated token expired or revoked in headers
+        const isRevoked = response.headers && response.headers['x-session-revoked'] === 'true';
+        if (response.headers && (response.headers['x-token-expired'] === 'true' || isRevoked)) {
+            clearUserSession(true, isRevoked
+                ? "Your account session was revoked. Please contact Administrator."
+                : "Session expired (60-day limit). Please sign in again.");
             if (!window.location.pathname.toLowerCase().includes("/signin")) {
                 window.location.href = "/SignIn";
             }
@@ -37,14 +40,17 @@ api.interceptors.response.use(
     },
     (error) => {
         if (error.response) {
-            const isExpiredHeader = error.response.headers && error.response.headers['x-token-expired'] === 'true';
+            const isRevokedHeader = error.response.headers && error.response.headers['x-session-revoked'] === 'true';
+            const isExpiredHeader = error.response.headers && (error.response.headers['x-token-expired'] === 'true' || isRevokedHeader);
             const status = error.response.status;
-            const token = localStorage.getItem("skc-token");
+            const token = getAuthToken();
 
-            // If 401 Unauthorized or expired token detected
+            // If 401 Unauthorized or expired/revoked token detected
             if (isExpiredHeader || status === 401 || (status === 403 && token && isTokenExpired(token))) {
                 const hadToken = !!token;
-                clearUserSession(hadToken, "Your session has expired. Please sign in again.");
+                clearUserSession(hadToken, isRevokedHeader
+                    ? "Your account session was revoked or disabled. Please sign in again."
+                    : "Your session has expired. Please sign in again.");
                 if (!window.location.pathname.toLowerCase().includes("/signin")) {
                     window.location.href = "/SignIn";
                 }

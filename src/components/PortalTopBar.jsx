@@ -20,6 +20,7 @@ import {
   playNotificationSound,
   sendBrowserNotification,
 } from "../utils/notificationSound";
+import { getAuthRole, getAuthUserName, notifyStaffLogout, clearUserSession } from "../utils/tokenHelper";
 
 export default function PortalTopBar({ onToggleSidebar }) {
   const { setIsThemeModalOpen } = useUniversalTheme();
@@ -32,8 +33,8 @@ export default function PortalTopBar({ onToggleSidebar }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const role = localStorage.getItem("skc-role") || "CLIENT";
-  const userName = localStorage.getItem("skc-name") || (role === "ADMIN" ? "Administrator" : "User");
+  const role = getAuthRole() || "CLIENT";
+  const userName = getAuthUserName() || (role === "ADMIN" ? "Administrator" : "User");
 
   // Determine section title from path
   const getBreadcrumb = () => {
@@ -118,11 +119,9 @@ export default function PortalTopBar({ onToggleSidebar }) {
     };
   }, [role]);
 
-  const handleSignOut = () => {
-    localStorage.removeItem("skc-token");
-    localStorage.removeItem("skc-role");
-    localStorage.removeItem("skc-name");
-    localStorage.removeItem("skc-id");
+  const handleSignOut = async () => {
+    await notifyStaffLogout("MANUAL_LOGOUT");
+    clearUserSession(false);
     toast.success("Signed out successfully");
     navigate("/SignIn");
   };
@@ -142,7 +141,7 @@ export default function PortalTopBar({ onToggleSidebar }) {
         </button>
 
         <Link to={role === "ADMIN" ? "/Admin" : role === "STAFF" ? "/Staff" : "/Client"} className="topbar-brand">
-          <img src="/skc-sub-logo.png" alt="Logo" className="topbar-logo" />
+          <img src="/skc-sub-logo.svg" alt="Logo" className="topbar-logo" />
           <div className="topbar-brand-text">
             <span className="brand-firm">Sri Kathiravan & Co.</span>
             <span className="brand-sub">Client Management Portal</span>
@@ -171,7 +170,7 @@ export default function PortalTopBar({ onToggleSidebar }) {
           </button>
         )}
 
-        {/* Theme Settings */}
+        {/* Theme Settings
         <button
           className="topbar-icon-btn"
           onClick={() => setIsThemeModalOpen(true)}
@@ -180,7 +179,7 @@ export default function PortalTopBar({ onToggleSidebar }) {
           style={{ color: "var(--gold, #f59e0b)" }}
         >
           <HiOutlineSwatch size={20} />
-        </button>
+        </button> */}
 
         {/* Notification Sound & Desktop Alert Settings */}
         <button

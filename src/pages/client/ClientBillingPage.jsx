@@ -20,7 +20,7 @@ import {
 } from "react-icons/hi2";
 import { FaWhatsapp } from "react-icons/fa";
 import toast from "react-hot-toast";
-import { buildDocPrintHtml } from "../../utils/billingPrintTemplate";
+import { buildDocPrintHtml, escapeHtml } from "../../utils/billingPrintTemplate";
 import {
   shareViaWhatsApp,
   shareViaEmail,
@@ -90,7 +90,7 @@ const normalizeDoc = (d) => {
         quantity: 1,
         rate: d.totalAmount || 0,
         total: d.totalAmount || 0,
-        gstPercent: 18,
+        gstPercent: 0,
       }
     ],
     paymentDetails,
@@ -241,7 +241,7 @@ export default function ClientBillingPage() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>${docTitle}</title>
+          <title>${escapeHtml(docTitle)}</title>
           <link rel="preconnect" href="https://fonts.googleapis.com">
           <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
           <style>
